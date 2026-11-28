@@ -5,12 +5,13 @@ Este documento orienta o desenvolvimento paralelo a partir da infraestrutura do 
 ## Estado da integração e próximos passos
 
 - [x] As seis frentes estão reunidas na pasta principal. O código da base validada corresponde ao conteúdo sincronizado da `main` remota em `0d67de1`.
-- [x] A suíte integrada passou com 68 testes.
+- [x] A suíte integrada passou com 68 testes na validação pós-merge. Na revisão de clustering, 68 de 69 passaram na execução conjunta. O teste de expulsão MRU falhou nessa execução e passou ao ser repetido isoladamente. O novo teste de clustering passou.
 - [x] A bancada validou 42 medições contra SQLite no perfil amostral, com zero falhas. Foram 30 medições de cinco cenários básicos com manutenção em LRU e MRU, nove dos três joins com índices secundários nos dois lados e três da faixa de 1% via B+ secundária sobre hash com manutenção.
 - [x] Os registros de revisão e o log de prompts foram reorganizados nas seções das seis frentes.
-- [ ] Executar a matriz completa e reproduzir os resultados para a versão final. A matriz amostral tem 52 variantes de seleção e 45 junções. Executar também o perfil de referência em lotes por tamanho e algoritmo para guardar resultados parciais. Conferir as classes de tamanho, seletividades efetivas, I/O e ocupação antes/depois da manutenção, contagem de frames e estabilidade das repetições.
-- [ ] Revisar a aderência ao §4.2 do enunciado. A resolução de RIDs da B+ secundária sobre hash foi verificada. Demonstrar a localidade física dos registros nas variantes B+ secundária clustering, inclusive sobre a organização hash, e documentar o alcance dessa garantia.
-- [ ] Consolidar os itens do §7.2. Fixar a revisão e os comandos de reprodução. Associar o CSV e os gráficos à revisão medida. Fechar o relatório técnico com custos estimados e medidos e recomendações por carga. Reunir os fragmentos de geração bruta e as comparações antes/depois para o relatório de IA e o pós-mortem.
+- [x] Executar e auditar a [matriz amostral](resultados/amostra/relatorio_tecnico.md) na revisão final. As 52 seleções e 45 junções totalizaram 582 medições validadas no SQLite, com três repetições para LRU e MRU, cache frio e manutenção. Os 194 grupos tiveram CV de 0% e o pico observado foi de 20 frames WORK. A suíte integrada passou com 69 testes.
+- [x] Concluir e auditar a [matriz de referência](resultados/referencia/relatorio_tecnico.md). As 52 seleções e 45 junções totalizaram 582 medições validadas no SQLite, sem falhas. Os 194 grupos tiveram CV de 0% e o pico observado foi de 20 frames WORK. A auditoria confirmou as classes de tamanho, seletividades, métricas de I/O e ocupação antes e depois da manutenção. Os manifestos dos dois perfis correspondem ao código medido.
+- [x] Demonstrar o clustering físico do §4.2 sobre B+ e hash. O [experimento da bancada](BANCADA_EXPERIMENTAL.md) compara os RIDs e as leituras por arquivo antes e depois da manutenção. As [808 consultas amostrais](resultados/clustering/amostra.csv) foram conferidas com SQLite.
+- [ ] Consolidar os itens do §7.2. Usar os manifestos de proveniência e os comandos de reprodução da bancada para fechar o relatório técnico com custos estimados e medidos e recomendações por carga. Reunir os fragmentos de geração bruta e as comparações antes/depois para o relatório de IA e o pós-mortem.
 - [ ] Fechar a entrega do §7.3. Exportar os dois relatórios em PDF com nomes completos e DREs, preparar a folha de rosto avulsa e os slides. O integrante designado posta os produtos no AVA e os demais postam a folha de rosto.
 
 ## Base comum
@@ -196,7 +197,7 @@ Os testes desta frente ficam em [tests/test_external_joins.py](tests/test_extern
 
 ## Frente 6 — Base universitária, experimentos e entrega
 
-**Estado da frente.** A CLI gerou medições, resumos e relatórios dos cenários integrados executados. A matriz de referência segue pendente.
+**Estado da frente.** A CLI gerou medições, resumos e relatórios dos cenários integrados executados. As matrizes amostral e de referência foram executadas e auditadas com 582 medições por perfil.
 
 **Primeira tarefa.** Publicar esquema lógico, semente, massa pequena e consultas SQLite. Montar a matriz de cenários enquanto as equipes desenvolvem os operadores.
 

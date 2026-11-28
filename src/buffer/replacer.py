@@ -5,7 +5,6 @@ Políticas homologadas: LRU (Least Recently Used) e MRU (Most Recently Used),
 com suporte a Toss-Immediate e Retenção Preferencial por Prioridade.
 """
 from __future__ import annotations
-import time
 from abc import ABC, abstractmethod
 from typing import Dict, Optional, Set
 from src.buffer.constants import PRIORITY_NORMAL
@@ -48,12 +47,13 @@ class Replacer(ABC):
 
 class BasePriorityReplacer(Replacer):
     """
-    Implementação base que gerencia timestamps de acesso, prioridades de retenção
+    Implementação base que gerencia a ordem de desfixação, prioridades de retenção
     e fila preferencial de toss-immediate.
     """
     def __init__(self):
-        # Mapeia frame_id -> timestamp de acesso
-        self._timestamps: Dict[int, float] = {}
+        # Mapeia frame_id para a ordem de desfixação.
+        self._timestamps: Dict[int, int] = {}
+        self._sequence = 0
         # Mapeia frame_id -> prioridade hierárquica
         self._priorities: Dict[int, int] = {}
         # Conjunto de frames desfixados com sinalização toss_immediate=True
@@ -70,7 +70,8 @@ class BasePriorityReplacer(Replacer):
         toss_immediate: bool = False,
         priority: int = PRIORITY_NORMAL,
     ) -> None:
-        self._timestamps[frame_id] = time.monotonic()
+        self._sequence += 1
+        self._timestamps[frame_id] = self._sequence
         self._priorities[frame_id] = priority
         if toss_immediate:
             self._toss_immediate_frames.add(frame_id)

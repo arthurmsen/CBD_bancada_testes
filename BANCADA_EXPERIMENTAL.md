@@ -26,7 +26,7 @@ python -B -m unittest discover -s tests -v
 python -B -m src.benchmark --suite dataset --profile sample --output resultados/base
 python -B -m src.benchmark --suite smoke --maintenance --output resultados/fumaca
 python -B -m src.benchmark --suite join --profile sample --output resultados/juncoes-amostra
-python -B -m src.benchmark --suite all --profile reference --output resultados/referencia
+python -B -m src.benchmark --suite selection --profile sample --case 1 --output resultados/consulta-amostra
 ```
 
 A matriz de joins tem 45 casos de `Aluno NATURAL JOIN Inscricao_Aluno_Turma`. O caminho primário dos joins usa B+ sobre CPF. O caminho secundário usa B+ sobre heap. As seleções expandem os casos básicos em 52 variantes, incluindo as quatro desigualdades, as duas seletividades, as B+ secundárias sobre heap, hash e B+ primária e a varredura exigida pelo hash para faixas. A igualdade opera sobre a chave única `inscricao_id`; a faixa usa `nota`.
@@ -42,3 +42,49 @@ A matriz de joins tem 45 casos de `Aluno NATURAL JOIN Inscricao_Aluno_Turma`. O 
 Os contadores são do FileManager e do BufferPoolManager. Cache frio significa iniciar com buffer lógico vazio. As gravações físicas são as transferências observadas pela infraestrutura do projeto, que não mede a cache do sistema operacional. O relatório confronta a estimativa de blocos com a medida e mantém seeks, hits, expulsões sujas e gravações forçadas disponíveis para interpretar as diferenças.
 
 O campo `operator_stats` registra os lotes e varreduras internas do BNLJ. Sort-merge e partition-hash exportam as estatísticas fornecidas pelo respectivo operador, incluindo pico de WORK, passes e temporários quando aplicáveis.
+
+## Clustering físico da B+ secundária (§4.2)
+
+Nas seleções por faixa, a variante clustering usa `nota` como campo físico da organização primária NOT UNIQUE. A PK lógica continua sendo `inscricao_id`. A B+ secundária é um arquivo separado com uma entrada por nota nas folhas e uma lista de RIDs. O controle usa a mesma organização primária e a mesma B+ secundária, com distribuição física por PK. Ambos recebem as mesmas tuplas e usam as mesmas cotas e a mesma semente de hash.
+
+Na árvore primária, a carga em massa ordena por nota. Valores iguais ocupam um intervalo de folhas na ordem de percurso e podem atravessar uma fronteira de página. No hash, a carga agrupada por nota envia todas as ocorrências de um valor para a mesma cadeia de balde. Colisões e overflow permitem compartilhar ou atravessar páginas. Valores de notas vizinhas podem cair em baldes distantes. A ordem global da faixa vem do percurso da B+ secundária.
+
+Para reproduzir a evidência, execute na raiz:
+
+```powershell
+python -B -m src.benchmark.clustering --profile sample --output resultados/clustering/amostra.csv
+```
+
+Com 500 inscrições e semente 480, cada arranjo executa uma igualdade para cada uma das 100 notas e uma faixa de 50% (`nota <= 49`). Repete-se o conjunto após remover e reinserir uma ocorrência pela rotina da bancada. Cada consulta começa com um novo buffer LRU e contadores zerados. O script compara todas as colunas e multiplicidades com SQLite antes de exportar a linha. Os blocos distintos vêm dos RIDs resolvidos e as leituras físicas vêm dos contadores separados dos arquivos de dados e de índice.
+
+| Organização | Campo físico | Blocos de dados por igualdade (média) | Blocos distintos na faixa | Leituras de dados na faixa |
+| --- | --- | ---: | ---: | ---: |
+| B+ | inscricao_id | 4,96 | 27 | 46 |
+| B+ | nota | 1,23 | 14 | 14 |
+| Hash | inscricao_id | 4,70 | 36 | 36 |
+| Hash | nota | 1,11 | 28 | 28 |
+
+As duas fases apresentaram os valores da tabela. Na faixa, o controle B+ releu páginas, o que explica as 46 leituras para 27 blocos distintos. O agrupamento por nota concentrou a igualdade nos dois arquivos; na faixa, a árvore primária também aproveitou a ordem das folhas. As 808 observações individuais estão no [CSV amostral](resultados/clustering/amostra.csv). A medição quantifica a localidade desta carga e de um ciclo de manutenção. O perfil de referência pode ser medido pelo mesmo comando com `--profile reference` e outro destino.
+
+## Reproduzir a matriz de avaliação
+
+Execute na raiz do repositório. Os dois perfis executam 52 seleções e 45 junções, cada caso com LRU e MRU e três repetições por política. A configuração usa cache frio, semente 480, 100 frames e uma operação de remoção e reinserção antes das consultas. O CSV registra separadamente os indicadores da carga, manutenção e consulta.
+
+```powershell
+python -B -m src.benchmark.matrix --profile sample --output resultados/amostra --batches ../lotes-cbd --workers 4
+python -B -m src.benchmark.matrix --profile reference --output resultados/referencia --batches ../lotes-cbd --workers 4
+```
+
+Cada lote cobre um caso. Uma nova execução com a mesma pasta de lotes reaproveita os casos concluídos para a mesma revisão e configuração. O arquivo `proveniencia.json` identifica o código por hashes SHA-256 e registra a versão do Python e os parâmetros. Cada perfil produz os CSVs de medições, resumo e falhas, um gráfico SVG e uma tabela detalhada em Markdown. As posições das seleções e das junções são independentes e começam em 1.
+
+## Resultados consolidados
+
+| Perfil | Seleções | Junções | Medições validadas no SQLite | Grupos | CV do custo em blocos |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Amostral | 52 | 45 | 582 | 194 | 0% |
+| Referência | 52 | 45 | 582 | 194 | 0% |
+
+As duas matrizes terminaram sem falhas. A auditoria conferiu a cobertura de LRU e MRU, as três repetições por grupo, as classes de tamanho, as seletividades efetivas, as transferências de blocos e a ocupação antes e depois da manutenção. O pico observado nas junções foi de 20 frames WORK. Os manifestos dos dois perfis correspondem aos hashes SHA-256 do código executado.
+
+- Amostra. [Medições](resultados/amostra/medicoes.csv) · [Resumo](resultados/amostra/resumo.csv) · [Gráfico](resultados/amostra/custos.svg) · [Proveniência](resultados/amostra/proveniencia.json)
+- Referência. [Medições](resultados/referencia/medicoes.csv) · [Resumo](resultados/referencia/resumo.csv) · [Gráfico](resultados/referencia/custos.svg) · [Proveniência](resultados/referencia/proveniencia.json)

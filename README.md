@@ -6,6 +6,16 @@
 
 ---
 
+## Execução e resultados
+
+Na raiz do repositório, execute `python -B -m unittest discover -s tests -v` para rodar a suíte integrada. O [guia da bancada](BANCADA_EXPERIMENTAL.md) traz os comandos para reproduzir as matrizes e o experimento de clustering.
+
+As matrizes amostral e de referência cobriram 52 seleções e 45 junções por perfil, com LRU e MRU e três repetições por configuração. As **1.164 medições** foram validadas contra SQLite, sem falhas.
+
+- Perfil amostral. [Medições](resultados/amostra/medicoes.csv) · [Resumo](resultados/amostra/resumo.csv) · [Gráfico](resultados/amostra/custos.svg)
+- Perfil de referência. [Medições](resultados/referencia/medicoes.csv) · [Resumo](resultados/referencia/resumo.csv) · [Gráfico](resultados/referencia/custos.svg)
+- Clustering físico sobre B+ e hash. [CSV do experimento](resultados/clustering/amostra.csv)
+
 ## 1. Resumo do Projeto
 
 Este projeto consiste na construção de uma **bancada de testes completa e instrumentada** para avaliação comparativa do desempenho no processamento de operações relacionais em Sistemas de Banco de Dados (SBD). O objetivo primordial é fornecer medidas empíricas rigorosas (principalmente o volume de blocos transferidos entre a memória secundária e o buffer pool) para responder à questão central:

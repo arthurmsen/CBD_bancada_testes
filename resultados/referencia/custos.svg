@@ -1,0 +1,978 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="9594" viewBox="0 0 1020 9594">
+<title>Transferências físicas por cenário</title>
+<rect width="100%" height="100%" fill="#fff"/>
+<g font-family="sans-serif" font-size="13" fill="#1f2937">
+<text x="20" y="25" font-size="18">Transferências físicas por cenário</text>
+<text x="20" y="50" fill="#145a86">Medido</text>
+<text x="96" y="50" fill="#a05313">Estimado</text>
+<text x="20" y="88">1 · equal · scan/heap · LRU/cold</text>
+<rect x="500" y="72" width="1.17" height="12" fill="#145a86"/>
+<text x="506.17" y="83">1289.00</text>
+<rect x="500" y="89" width="1.17" height="12" fill="#a05313"/>
+<text x="506.17" y="100">1289.00</text>
+<text x="20" y="137">2 · equal · scan/heap · MRU/cold</text>
+<rect x="500" y="121" width="1.17" height="12" fill="#145a86"/>
+<text x="506.17" y="132">1289.00</text>
+<rect x="500" y="138" width="1.17" height="12" fill="#a05313"/>
+<text x="506.17" y="149">1289.00</text>
+<text x="20" y="186">3 · between · scan/heap · &lt; · 1% · LRU/cold</text>
+<rect x="500" y="170" width="1.17" height="12" fill="#145a86"/>
+<text x="506.17" y="181">1289.00</text>
+<rect x="500" y="187" width="1.17" height="12" fill="#a05313"/>
+<text x="506.17" y="198">1289.00</text>
+<text x="20" y="235">4 · between · scan/heap · &lt; · 1% · MRU/cold</text>
+<rect x="500" y="219" width="1.17" height="12" fill="#145a86"/>
+<text x="506.17" y="230">1289.00</text>
+<rect x="500" y="236" width="1.17" height="12" fill="#a05313"/>
+<text x="506.17" y="247">1289.00</text>
+<text x="20" y="284">5 · between · scan/heap · &lt;= · 1% · LRU/cold</text>
+<rect x="500" y="268" width="1.17" height="12" fill="#145a86"/>
+<text x="506.17" y="279">1289.00</text>
+<rect x="500" y="285" width="1.17" height="12" fill="#a05313"/>
+<text x="506.17" y="296">1289.00</text>
+<text x="20" y="333">6 · between · scan/heap · &lt;= · 1% · MRU/cold</text>
+<rect x="500" y="317" width="1.17" height="12" fill="#145a86"/>
+<text x="506.17" y="328">1289.00</text>
+<rect x="500" y="334" width="1.17" height="12" fill="#a05313"/>
+<text x="506.17" y="345">1289.00</text>
+<text x="20" y="382">7 · between · scan/heap · &gt; · 1% · LRU/cold</text>
+<rect x="500" y="366" width="1.17" height="12" fill="#145a86"/>
+<text x="506.17" y="377">1289.00</text>
+<rect x="500" y="383" width="1.17" height="12" fill="#a05313"/>
+<text x="506.17" y="394">1289.00</text>
+<text x="20" y="431">8 · between · scan/heap · &gt; · 1% · MRU/cold</text>
+<rect x="500" y="415" width="1.17" height="12" fill="#145a86"/>
+<text x="506.17" y="426">1289.00</text>
+<rect x="500" y="432" width="1.17" height="12" fill="#a05313"/>
+<text x="506.17" y="443">1289.00</text>
+<text x="20" y="480">9 · between · scan/heap · &gt;= · 1% · LRU/cold</text>
+<rect x="500" y="464" width="1.17" height="12" fill="#145a86"/>
+<text x="506.17" y="475">1289.00</text>
+<rect x="500" y="481" width="1.17" height="12" fill="#a05313"/>
+<text x="506.17" y="492">1289.00</text>
+<text x="20" y="529">10 · between · scan/heap · &gt;= · 1% · MRU/cold</text>
+<rect x="500" y="513" width="1.17" height="12" fill="#145a86"/>
+<text x="506.17" y="524">1289.00</text>
+<rect x="500" y="530" width="1.17" height="12" fill="#a05313"/>
+<text x="506.17" y="541">1289.00</text>
+<text x="20" y="578">11 · between · scan/heap · &lt; · 50% · LRU/cold</text>
+<rect x="500" y="562" width="1.17" height="12" fill="#145a86"/>
+<text x="506.17" y="573">1289.00</text>
+<rect x="500" y="579" width="1.17" height="12" fill="#a05313"/>
+<text x="506.17" y="590">1289.00</text>
+<text x="20" y="627">12 · between · scan/heap · &lt; · 50% · MRU/cold</text>
+<rect x="500" y="611" width="1.17" height="12" fill="#145a86"/>
+<text x="506.17" y="622">1289.00</text>
+<rect x="500" y="628" width="1.17" height="12" fill="#a05313"/>
+<text x="506.17" y="639">1289.00</text>
+<text x="20" y="676">13 · between · scan/heap · &lt;= · 50% · LRU/cold</text>
+<rect x="500" y="660" width="1.17" height="12" fill="#145a86"/>
+<text x="506.17" y="671">1289.00</text>
+<rect x="500" y="677" width="1.17" height="12" fill="#a05313"/>
+<text x="506.17" y="688">1289.00</text>
+<text x="20" y="725">14 · between · scan/heap · &lt;= · 50% · MRU/cold</text>
+<rect x="500" y="709" width="1.17" height="12" fill="#145a86"/>
+<text x="506.17" y="720">1289.00</text>
+<rect x="500" y="726" width="1.17" height="12" fill="#a05313"/>
+<text x="506.17" y="737">1289.00</text>
+<text x="20" y="774">15 · between · scan/heap · &gt; · 50% · LRU/cold</text>
+<rect x="500" y="758" width="1.17" height="12" fill="#145a86"/>
+<text x="506.17" y="769">1289.00</text>
+<rect x="500" y="775" width="1.17" height="12" fill="#a05313"/>
+<text x="506.17" y="786">1289.00</text>
+<text x="20" y="823">16 · between · scan/heap · &gt; · 50% · MRU/cold</text>
+<rect x="500" y="807" width="1.17" height="12" fill="#145a86"/>
+<text x="506.17" y="818">1289.00</text>
+<rect x="500" y="824" width="1.17" height="12" fill="#a05313"/>
+<text x="506.17" y="835">1289.00</text>
+<text x="20" y="872">17 · between · scan/heap · &gt;= · 50% · LRU/cold</text>
+<rect x="500" y="856" width="1.17" height="12" fill="#145a86"/>
+<text x="506.17" y="867">1289.00</text>
+<rect x="500" y="873" width="1.17" height="12" fill="#a05313"/>
+<text x="506.17" y="884">1289.00</text>
+<text x="20" y="921">18 · between · scan/heap · &gt;= · 50% · MRU/cold</text>
+<rect x="500" y="905" width="1.17" height="12" fill="#145a86"/>
+<text x="506.17" y="916">1289.00</text>
+<rect x="500" y="922" width="1.17" height="12" fill="#a05313"/>
+<text x="506.17" y="933">1289.00</text>
+<text x="20" y="970">19 · equal · primary/hash · LRU/cold</text>
+<rect x="500" y="954" width="0.00" height="12" fill="#145a86"/>
+<text x="505.00" y="965">3.00</text>
+<rect x="500" y="971" width="0.00" height="12" fill="#a05313"/>
+<text x="505.00" y="982">1.11</text>
+<text x="20" y="1019">20 · equal · primary/hash · MRU/cold</text>
+<rect x="500" y="1003" width="0.00" height="12" fill="#145a86"/>
+<text x="505.00" y="1014">3.00</text>
+<rect x="500" y="1020" width="0.00" height="12" fill="#a05313"/>
+<text x="505.00" y="1031">1.11</text>
+<text x="20" y="1068">21 · equal · primary/bplus · LRU/cold</text>
+<rect x="500" y="1052" width="0.00" height="12" fill="#145a86"/>
+<text x="505.00" y="1063">3.00</text>
+<rect x="500" y="1069" width="0.00" height="12" fill="#a05313"/>
+<text x="505.00" y="1080">3.00</text>
+<text x="20" y="1117">22 · equal · primary/bplus · MRU/cold</text>
+<rect x="500" y="1101" width="0.00" height="12" fill="#145a86"/>
+<text x="505.00" y="1112">3.00</text>
+<rect x="500" y="1118" width="0.00" height="12" fill="#a05313"/>
+<text x="505.00" y="1129">3.00</text>
+<text x="20" y="1166">23 · between · primary/bplus · &lt; · 1% · LRU/cold</text>
+<rect x="500" y="1150" width="0.01" height="12" fill="#145a86"/>
+<text x="505.01" y="1161">15.00</text>
+<rect x="500" y="1167" width="0.01" height="12" fill="#a05313"/>
+<text x="505.01" y="1178">16.00</text>
+<text x="20" y="1215">24 · between · primary/bplus · &lt; · 1% · MRU/cold</text>
+<rect x="500" y="1199" width="0.01" height="12" fill="#145a86"/>
+<text x="505.01" y="1210">15.00</text>
+<rect x="500" y="1216" width="0.01" height="12" fill="#a05313"/>
+<text x="505.01" y="1227">16.00</text>
+<text x="20" y="1264">25 · between · primary/bplus · &lt;= · 1% · LRU/cold</text>
+<rect x="500" y="1248" width="0.01" height="12" fill="#145a86"/>
+<text x="505.01" y="1259">15.00</text>
+<rect x="500" y="1265" width="0.01" height="12" fill="#a05313"/>
+<text x="505.01" y="1276">16.00</text>
+<text x="20" y="1313">26 · between · primary/bplus · &lt;= · 1% · MRU/cold</text>
+<rect x="500" y="1297" width="0.01" height="12" fill="#145a86"/>
+<text x="505.01" y="1308">15.00</text>
+<rect x="500" y="1314" width="0.01" height="12" fill="#a05313"/>
+<text x="505.01" y="1325">16.00</text>
+<text x="20" y="1362">27 · between · primary/bplus · &gt; · 1% · LRU/cold</text>
+<rect x="500" y="1346" width="0.01" height="12" fill="#145a86"/>
+<text x="505.01" y="1357">16.00</text>
+<rect x="500" y="1363" width="0.01" height="12" fill="#a05313"/>
+<text x="505.01" y="1374">16.00</text>
+<text x="20" y="1411">28 · between · primary/bplus · &gt; · 1% · MRU/cold</text>
+<rect x="500" y="1395" width="0.01" height="12" fill="#145a86"/>
+<text x="505.01" y="1406">16.00</text>
+<rect x="500" y="1412" width="0.01" height="12" fill="#a05313"/>
+<text x="505.01" y="1423">16.00</text>
+<text x="20" y="1460">29 · between · primary/bplus · &gt;= · 1% · LRU/cold</text>
+<rect x="500" y="1444" width="0.01" height="12" fill="#145a86"/>
+<text x="505.01" y="1455">16.00</text>
+<rect x="500" y="1461" width="0.01" height="12" fill="#a05313"/>
+<text x="505.01" y="1472">16.00</text>
+<text x="20" y="1509">30 · between · primary/bplus · &gt;= · 1% · MRU/cold</text>
+<rect x="500" y="1493" width="0.01" height="12" fill="#145a86"/>
+<text x="505.01" y="1504">16.00</text>
+<rect x="500" y="1510" width="0.01" height="12" fill="#a05313"/>
+<text x="505.01" y="1521">16.00</text>
+<text x="20" y="1558">31 · between · primary/hash · &lt; · 1% · LRU/cold</text>
+<rect x="500" y="1542" width="2.64" height="12" fill="#145a86"/>
+<text x="507.64" y="1553">2907.00</text>
+<rect x="500" y="1559" width="2.64" height="12" fill="#a05313"/>
+<text x="507.64" y="1570">2905.00</text>
+<text x="20" y="1607">32 · between · primary/hash · &lt; · 1% · MRU/cold</text>
+<rect x="500" y="1591" width="2.64" height="12" fill="#145a86"/>
+<text x="507.64" y="1602">2907.00</text>
+<rect x="500" y="1608" width="2.64" height="12" fill="#a05313"/>
+<text x="507.64" y="1619">2905.00</text>
+<text x="20" y="1656">33 · between · primary/hash · &lt;= · 1% · LRU/cold</text>
+<rect x="500" y="1640" width="2.64" height="12" fill="#145a86"/>
+<text x="507.64" y="1651">2907.00</text>
+<rect x="500" y="1657" width="2.64" height="12" fill="#a05313"/>
+<text x="507.64" y="1668">2905.00</text>
+<text x="20" y="1705">34 · between · primary/hash · &lt;= · 1% · MRU/cold</text>
+<rect x="500" y="1689" width="2.64" height="12" fill="#145a86"/>
+<text x="507.64" y="1700">2907.00</text>
+<rect x="500" y="1706" width="2.64" height="12" fill="#a05313"/>
+<text x="507.64" y="1717">2905.00</text>
+<text x="20" y="1754">35 · between · primary/hash · &gt; · 1% · LRU/cold</text>
+<rect x="500" y="1738" width="2.64" height="12" fill="#145a86"/>
+<text x="507.64" y="1749">2907.00</text>
+<rect x="500" y="1755" width="2.64" height="12" fill="#a05313"/>
+<text x="507.64" y="1766">2905.00</text>
+<text x="20" y="1803">36 · between · primary/hash · &gt; · 1% · MRU/cold</text>
+<rect x="500" y="1787" width="2.64" height="12" fill="#145a86"/>
+<text x="507.64" y="1798">2907.00</text>
+<rect x="500" y="1804" width="2.64" height="12" fill="#a05313"/>
+<text x="507.64" y="1815">2905.00</text>
+<text x="20" y="1852">37 · between · primary/hash · &gt;= · 1% · LRU/cold</text>
+<rect x="500" y="1836" width="2.64" height="12" fill="#145a86"/>
+<text x="507.64" y="1847">2907.00</text>
+<rect x="500" y="1853" width="2.64" height="12" fill="#a05313"/>
+<text x="507.64" y="1864">2905.00</text>
+<text x="20" y="1901">38 · between · primary/hash · &gt;= · 1% · MRU/cold</text>
+<rect x="500" y="1885" width="2.64" height="12" fill="#145a86"/>
+<text x="507.64" y="1896">2907.00</text>
+<rect x="500" y="1902" width="2.64" height="12" fill="#a05313"/>
+<text x="507.64" y="1913">2905.00</text>
+<text x="20" y="1950">39 · between · primary/bplus · &lt; · 50% · LRU/cold</text>
+<rect x="500" y="1934" width="0.59" height="12" fill="#145a86"/>
+<text x="505.59" y="1945">651.00</text>
+<rect x="500" y="1951" width="0.59" height="12" fill="#a05313"/>
+<text x="505.59" y="1962">653.00</text>
+<text x="20" y="1999">40 · between · primary/bplus · &lt; · 50% · MRU/cold</text>
+<rect x="500" y="1983" width="0.59" height="12" fill="#145a86"/>
+<text x="505.59" y="1994">651.00</text>
+<rect x="500" y="2000" width="0.59" height="12" fill="#a05313"/>
+<text x="505.59" y="2011">653.00</text>
+<text x="20" y="2048">41 · between · primary/bplus · &lt;= · 50% · LRU/cold</text>
+<rect x="500" y="2032" width="0.59" height="12" fill="#145a86"/>
+<text x="505.59" y="2043">651.00</text>
+<rect x="500" y="2049" width="0.59" height="12" fill="#a05313"/>
+<text x="505.59" y="2060">653.00</text>
+<text x="20" y="2097">42 · between · primary/bplus · &lt;= · 50% · MRU/cold</text>
+<rect x="500" y="2081" width="0.59" height="12" fill="#145a86"/>
+<text x="505.59" y="2092">651.00</text>
+<rect x="500" y="2098" width="0.59" height="12" fill="#a05313"/>
+<text x="505.59" y="2109">653.00</text>
+<text x="20" y="2146">43 · between · primary/bplus · &gt; · 50% · LRU/cold</text>
+<rect x="500" y="2130" width="0.59" height="12" fill="#145a86"/>
+<text x="505.59" y="2141">653.00</text>
+<rect x="500" y="2147" width="0.59" height="12" fill="#a05313"/>
+<text x="505.59" y="2158">653.00</text>
+<text x="20" y="2195">44 · between · primary/bplus · &gt; · 50% · MRU/cold</text>
+<rect x="500" y="2179" width="0.59" height="12" fill="#145a86"/>
+<text x="505.59" y="2190">653.00</text>
+<rect x="500" y="2196" width="0.59" height="12" fill="#a05313"/>
+<text x="505.59" y="2207">653.00</text>
+<text x="20" y="2244">45 · between · primary/bplus · &gt;= · 50% · LRU/cold</text>
+<rect x="500" y="2228" width="0.59" height="12" fill="#145a86"/>
+<text x="505.59" y="2239">653.00</text>
+<rect x="500" y="2245" width="0.59" height="12" fill="#a05313"/>
+<text x="505.59" y="2256">653.00</text>
+<text x="20" y="2293">46 · between · primary/bplus · &gt;= · 50% · MRU/cold</text>
+<rect x="500" y="2277" width="0.59" height="12" fill="#145a86"/>
+<text x="505.59" y="2288">653.00</text>
+<rect x="500" y="2294" width="0.59" height="12" fill="#a05313"/>
+<text x="505.59" y="2305">653.00</text>
+<text x="20" y="2342">47 · between · primary/hash · &lt; · 50% · LRU/cold</text>
+<rect x="500" y="2326" width="2.64" height="12" fill="#145a86"/>
+<text x="507.64" y="2337">2907.00</text>
+<rect x="500" y="2343" width="2.64" height="12" fill="#a05313"/>
+<text x="507.64" y="2354">2905.00</text>
+<text x="20" y="2391">48 · between · primary/hash · &lt; · 50% · MRU/cold</text>
+<rect x="500" y="2375" width="2.64" height="12" fill="#145a86"/>
+<text x="507.64" y="2386">2907.00</text>
+<rect x="500" y="2392" width="2.64" height="12" fill="#a05313"/>
+<text x="507.64" y="2403">2905.00</text>
+<text x="20" y="2440">49 · between · primary/hash · &lt;= · 50% · LRU/cold</text>
+<rect x="500" y="2424" width="2.64" height="12" fill="#145a86"/>
+<text x="507.64" y="2435">2907.00</text>
+<rect x="500" y="2441" width="2.64" height="12" fill="#a05313"/>
+<text x="507.64" y="2452">2905.00</text>
+<text x="20" y="2489">50 · between · primary/hash · &lt;= · 50% · MRU/cold</text>
+<rect x="500" y="2473" width="2.64" height="12" fill="#145a86"/>
+<text x="507.64" y="2484">2907.00</text>
+<rect x="500" y="2490" width="2.64" height="12" fill="#a05313"/>
+<text x="507.64" y="2501">2905.00</text>
+<text x="20" y="2538">51 · between · primary/hash · &gt; · 50% · LRU/cold</text>
+<rect x="500" y="2522" width="2.64" height="12" fill="#145a86"/>
+<text x="507.64" y="2533">2907.00</text>
+<rect x="500" y="2539" width="2.64" height="12" fill="#a05313"/>
+<text x="507.64" y="2550">2905.00</text>
+<text x="20" y="2587">52 · between · primary/hash · &gt; · 50% · MRU/cold</text>
+<rect x="500" y="2571" width="2.64" height="12" fill="#145a86"/>
+<text x="507.64" y="2582">2907.00</text>
+<rect x="500" y="2588" width="2.64" height="12" fill="#a05313"/>
+<text x="507.64" y="2599">2905.00</text>
+<text x="20" y="2636">53 · between · primary/hash · &gt;= · 50% · LRU/cold</text>
+<rect x="500" y="2620" width="2.64" height="12" fill="#145a86"/>
+<text x="507.64" y="2631">2907.00</text>
+<rect x="500" y="2637" width="2.64" height="12" fill="#a05313"/>
+<text x="507.64" y="2648">2905.00</text>
+<text x="20" y="2685">54 · between · primary/hash · &gt;= · 50% · MRU/cold</text>
+<rect x="500" y="2669" width="2.64" height="12" fill="#145a86"/>
+<text x="507.64" y="2680">2907.00</text>
+<rect x="500" y="2686" width="2.64" height="12" fill="#a05313"/>
+<text x="507.64" y="2697">2905.00</text>
+<text x="20" y="2734">55 · equal · secondary/heap · LRU/cold</text>
+<rect x="500" y="2718" width="0.00" height="12" fill="#145a86"/>
+<text x="505.00" y="2729">3.00</text>
+<rect x="500" y="2735" width="0.00" height="12" fill="#a05313"/>
+<text x="505.00" y="2746">2.00</text>
+<text x="20" y="2783">56 · equal · secondary/heap · MRU/cold</text>
+<rect x="500" y="2767" width="0.00" height="12" fill="#145a86"/>
+<text x="505.00" y="2778">3.00</text>
+<rect x="500" y="2784" width="0.00" height="12" fill="#a05313"/>
+<text x="505.00" y="2795">2.00</text>
+<text x="20" y="2832">57 · between · secondary/heap · &lt; · 1% · LRU/cold</text>
+<rect x="500" y="2816" width="0.23" height="12" fill="#145a86"/>
+<text x="505.23" y="2827">249.00</text>
+<rect x="500" y="2833" width="0.23" height="12" fill="#a05313"/>
+<text x="505.23" y="2844">253.00</text>
+<text x="20" y="2881">58 · between · secondary/heap · &lt; · 1% · MRU/cold</text>
+<rect x="500" y="2865" width="0.23" height="12" fill="#145a86"/>
+<text x="505.23" y="2876">249.00</text>
+<rect x="500" y="2882" width="0.23" height="12" fill="#a05313"/>
+<text x="505.23" y="2893">253.00</text>
+<text x="20" y="2930">59 · between · secondary/heap · &lt;= · 1% · LRU/cold</text>
+<rect x="500" y="2914" width="0.23" height="12" fill="#145a86"/>
+<text x="505.23" y="2925">249.00</text>
+<rect x="500" y="2931" width="0.23" height="12" fill="#a05313"/>
+<text x="505.23" y="2942">253.00</text>
+<text x="20" y="2979">60 · between · secondary/heap · &lt;= · 1% · MRU/cold</text>
+<rect x="500" y="2963" width="0.23" height="12" fill="#145a86"/>
+<text x="505.23" y="2974">249.00</text>
+<rect x="500" y="2980" width="0.23" height="12" fill="#a05313"/>
+<text x="505.23" y="2991">253.00</text>
+<text x="20" y="3028">61 · between · secondary/heap · &gt; · 1% · LRU/cold</text>
+<rect x="500" y="3012" width="0.23" height="12" fill="#145a86"/>
+<text x="505.23" y="3023">252.00</text>
+<rect x="500" y="3029" width="0.23" height="12" fill="#a05313"/>
+<text x="505.23" y="3040">253.00</text>
+<text x="20" y="3077">62 · between · secondary/heap · &gt; · 1% · MRU/cold</text>
+<rect x="500" y="3061" width="0.23" height="12" fill="#145a86"/>
+<text x="505.23" y="3072">252.00</text>
+<rect x="500" y="3078" width="0.23" height="12" fill="#a05313"/>
+<text x="505.23" y="3089">253.00</text>
+<text x="20" y="3126">63 · between · secondary/heap · &gt;= · 1% · LRU/cold</text>
+<rect x="500" y="3110" width="0.23" height="12" fill="#145a86"/>
+<text x="505.23" y="3121">252.00</text>
+<rect x="500" y="3127" width="0.23" height="12" fill="#a05313"/>
+<text x="505.23" y="3138">253.00</text>
+<text x="20" y="3175">64 · between · secondary/heap · &gt;= · 1% · MRU/cold</text>
+<rect x="500" y="3159" width="0.23" height="12" fill="#145a86"/>
+<text x="505.23" y="3170">252.00</text>
+<rect x="500" y="3176" width="0.23" height="12" fill="#a05313"/>
+<text x="505.23" y="3187">253.00</text>
+<text x="20" y="3224">65 · between · secondary/bplus · &lt; · 1% · LRU/cold</text>
+<rect x="500" y="3208" width="0.01" height="12" fill="#145a86"/>
+<text x="505.01" y="3219">16.00</text>
+<rect x="500" y="3225" width="0.23" height="12" fill="#a05313"/>
+<text x="505.23" y="3236">253.00</text>
+<text x="20" y="3273">66 · between · secondary/bplus · &lt; · 1% · MRU/cold</text>
+<rect x="500" y="3257" width="0.01" height="12" fill="#145a86"/>
+<text x="505.01" y="3268">16.00</text>
+<rect x="500" y="3274" width="0.23" height="12" fill="#a05313"/>
+<text x="505.23" y="3285">253.00</text>
+<text x="20" y="3322">67 · between · secondary/bplus · &lt;= · 1% · LRU/cold</text>
+<rect x="500" y="3306" width="0.01" height="12" fill="#145a86"/>
+<text x="505.01" y="3317">16.00</text>
+<rect x="500" y="3323" width="0.23" height="12" fill="#a05313"/>
+<text x="505.23" y="3334">253.00</text>
+<text x="20" y="3371">68 · between · secondary/bplus · &lt;= · 1% · MRU/cold</text>
+<rect x="500" y="3355" width="0.01" height="12" fill="#145a86"/>
+<text x="505.01" y="3366">16.00</text>
+<rect x="500" y="3372" width="0.23" height="12" fill="#a05313"/>
+<text x="505.23" y="3383">253.00</text>
+<text x="20" y="3420">69 · between · secondary/bplus · &gt; · 1% · LRU/cold</text>
+<rect x="500" y="3404" width="0.02" height="12" fill="#145a86"/>
+<text x="505.02" y="3415">17.00</text>
+<rect x="500" y="3421" width="0.23" height="12" fill="#a05313"/>
+<text x="505.23" y="3432">253.00</text>
+<text x="20" y="3469">70 · between · secondary/bplus · &gt; · 1% · MRU/cold</text>
+<rect x="500" y="3453" width="0.02" height="12" fill="#145a86"/>
+<text x="505.02" y="3464">17.00</text>
+<rect x="500" y="3470" width="0.23" height="12" fill="#a05313"/>
+<text x="505.23" y="3481">253.00</text>
+<text x="20" y="3518">71 · between · secondary/bplus · &gt;= · 1% · LRU/cold</text>
+<rect x="500" y="3502" width="0.02" height="12" fill="#145a86"/>
+<text x="505.02" y="3513">17.00</text>
+<rect x="500" y="3519" width="0.23" height="12" fill="#a05313"/>
+<text x="505.23" y="3530">253.00</text>
+<text x="20" y="3567">72 · between · secondary/bplus · &gt;= · 1% · MRU/cold</text>
+<rect x="500" y="3551" width="0.02" height="12" fill="#145a86"/>
+<text x="505.02" y="3562">17.00</text>
+<rect x="500" y="3568" width="0.23" height="12" fill="#a05313"/>
+<text x="505.23" y="3579">253.00</text>
+<text x="20" y="3616">73 · between · secondary/hash · &lt; · 1% · LRU/cold</text>
+<rect x="500" y="3600" width="0.01" height="12" fill="#145a86"/>
+<text x="505.01" y="3611">14.00</text>
+<rect x="500" y="3617" width="0.23" height="12" fill="#a05313"/>
+<text x="505.23" y="3628">253.00</text>
+<text x="20" y="3665">74 · between · secondary/hash · &lt; · 1% · MRU/cold</text>
+<rect x="500" y="3649" width="0.01" height="12" fill="#145a86"/>
+<text x="505.01" y="3660">14.00</text>
+<rect x="500" y="3666" width="0.23" height="12" fill="#a05313"/>
+<text x="505.23" y="3677">253.00</text>
+<text x="20" y="3714">75 · between · secondary/hash · &lt;= · 1% · LRU/cold</text>
+<rect x="500" y="3698" width="0.01" height="12" fill="#145a86"/>
+<text x="505.01" y="3709">14.00</text>
+<rect x="500" y="3715" width="0.23" height="12" fill="#a05313"/>
+<text x="505.23" y="3726">253.00</text>
+<text x="20" y="3763">76 · between · secondary/hash · &lt;= · 1% · MRU/cold</text>
+<rect x="500" y="3747" width="0.01" height="12" fill="#145a86"/>
+<text x="505.01" y="3758">14.00</text>
+<rect x="500" y="3764" width="0.23" height="12" fill="#a05313"/>
+<text x="505.23" y="3775">253.00</text>
+<text x="20" y="3812">77 · between · secondary/hash · &gt; · 1% · LRU/cold</text>
+<rect x="500" y="3796" width="0.01" height="12" fill="#145a86"/>
+<text x="505.01" y="3807">15.00</text>
+<rect x="500" y="3813" width="0.23" height="12" fill="#a05313"/>
+<text x="505.23" y="3824">253.00</text>
+<text x="20" y="3861">78 · between · secondary/hash · &gt; · 1% · MRU/cold</text>
+<rect x="500" y="3845" width="0.01" height="12" fill="#145a86"/>
+<text x="505.01" y="3856">15.00</text>
+<rect x="500" y="3862" width="0.23" height="12" fill="#a05313"/>
+<text x="505.23" y="3873">253.00</text>
+<text x="20" y="3910">79 · between · secondary/hash · &gt;= · 1% · LRU/cold</text>
+<rect x="500" y="3894" width="0.01" height="12" fill="#145a86"/>
+<text x="505.01" y="3905">15.00</text>
+<rect x="500" y="3911" width="0.23" height="12" fill="#a05313"/>
+<text x="505.23" y="3922">253.00</text>
+<text x="20" y="3959">80 · between · secondary/hash · &gt;= · 1% · MRU/cold</text>
+<rect x="500" y="3943" width="0.01" height="12" fill="#145a86"/>
+<text x="505.01" y="3954">15.00</text>
+<rect x="500" y="3960" width="0.23" height="12" fill="#a05313"/>
+<text x="505.23" y="3971">253.00</text>
+<text x="20" y="4008">81 · between · secondary/heap · &lt; · 50% · LRU/cold</text>
+<rect x="500" y="3992" width="11.30" height="12" fill="#145a86"/>
+<text x="516.30" y="4003">12446.00</text>
+<rect x="500" y="4009" width="11.38" height="12" fill="#a05313"/>
+<text x="516.38" y="4020">12527.00</text>
+<text x="20" y="4057">82 · between · secondary/heap · &lt; · 50% · MRU/cold</text>
+<rect x="500" y="4041" width="10.89" height="12" fill="#145a86"/>
+<text x="515.89" y="4052">11990.00</text>
+<rect x="500" y="4058" width="11.38" height="12" fill="#a05313"/>
+<text x="516.38" y="4069">12527.00</text>
+<text x="20" y="4106">83 · between · secondary/heap · &lt;= · 50% · LRU/cold</text>
+<rect x="500" y="4090" width="11.30" height="12" fill="#145a86"/>
+<text x="516.30" y="4101">12446.00</text>
+<rect x="500" y="4107" width="11.38" height="12" fill="#a05313"/>
+<text x="516.38" y="4118">12527.00</text>
+<text x="20" y="4155">84 · between · secondary/heap · &lt;= · 50% · MRU/cold</text>
+<rect x="500" y="4139" width="10.89" height="12" fill="#145a86"/>
+<text x="515.89" y="4150">11990.00</text>
+<rect x="500" y="4156" width="11.38" height="12" fill="#a05313"/>
+<text x="516.38" y="4167">12527.00</text>
+<text x="20" y="4204">85 · between · secondary/heap · &gt; · 50% · LRU/cold</text>
+<rect x="500" y="4188" width="11.32" height="12" fill="#145a86"/>
+<text x="516.32" y="4199">12461.00</text>
+<rect x="500" y="4205" width="11.38" height="12" fill="#a05313"/>
+<text x="516.38" y="4216">12527.00</text>
+<text x="20" y="4253">86 · between · secondary/heap · &gt; · 50% · MRU/cold</text>
+<rect x="500" y="4237" width="10.92" height="12" fill="#145a86"/>
+<text x="515.92" y="4248">12022.00</text>
+<rect x="500" y="4254" width="11.38" height="12" fill="#a05313"/>
+<text x="516.38" y="4265">12527.00</text>
+<text x="20" y="4302">87 · between · secondary/heap · &gt;= · 50% · LRU/cold</text>
+<rect x="500" y="4286" width="11.31" height="12" fill="#145a86"/>
+<text x="516.31" y="4297">12460.00</text>
+<rect x="500" y="4303" width="11.38" height="12" fill="#a05313"/>
+<text x="516.38" y="4314">12527.00</text>
+<text x="20" y="4351">88 · between · secondary/heap · &gt;= · 50% · MRU/cold</text>
+<rect x="500" y="4335" width="10.92" height="12" fill="#145a86"/>
+<text x="515.92" y="4346">12021.00</text>
+<rect x="500" y="4352" width="11.38" height="12" fill="#a05313"/>
+<text x="516.38" y="4363">12527.00</text>
+<text x="20" y="4400">89 · between · secondary/bplus · &lt; · 50% · LRU/cold</text>
+<rect x="500" y="4384" width="0.61" height="12" fill="#145a86"/>
+<text x="505.61" y="4395">677.00</text>
+<rect x="500" y="4401" width="11.38" height="12" fill="#a05313"/>
+<text x="516.38" y="4412">12527.00</text>
+<text x="20" y="4449">90 · between · secondary/bplus · &lt; · 50% · MRU/cold</text>
+<rect x="500" y="4433" width="0.63" height="12" fill="#145a86"/>
+<text x="505.63" y="4444">698.00</text>
+<rect x="500" y="4450" width="11.38" height="12" fill="#a05313"/>
+<text x="516.38" y="4461">12527.00</text>
+<text x="20" y="4498">91 · between · secondary/bplus · &lt;= · 50% · LRU/cold</text>
+<rect x="500" y="4482" width="0.61" height="12" fill="#145a86"/>
+<text x="505.61" y="4493">677.00</text>
+<rect x="500" y="4499" width="11.38" height="12" fill="#a05313"/>
+<text x="516.38" y="4510">12527.00</text>
+<text x="20" y="4547">92 · between · secondary/bplus · &lt;= · 50% · MRU/cold</text>
+<rect x="500" y="4531" width="0.63" height="12" fill="#145a86"/>
+<text x="505.63" y="4542">698.00</text>
+<rect x="500" y="4548" width="11.38" height="12" fill="#a05313"/>
+<text x="516.38" y="4559">12527.00</text>
+<text x="20" y="4596">93 · between · secondary/bplus · &gt; · 50% · LRU/cold</text>
+<rect x="500" y="4580" width="0.62" height="12" fill="#145a86"/>
+<text x="505.62" y="4591">679.00</text>
+<rect x="500" y="4597" width="11.38" height="12" fill="#a05313"/>
+<text x="516.38" y="4608">12527.00</text>
+<text x="20" y="4645">94 · between · secondary/bplus · &gt; · 50% · MRU/cold</text>
+<rect x="500" y="4629" width="0.64" height="12" fill="#145a86"/>
+<text x="505.64" y="4640">702.00</text>
+<rect x="500" y="4646" width="11.38" height="12" fill="#a05313"/>
+<text x="516.38" y="4657">12527.00</text>
+<text x="20" y="4694">95 · between · secondary/bplus · &gt;= · 50% · LRU/cold</text>
+<rect x="500" y="4678" width="0.62" height="12" fill="#145a86"/>
+<text x="505.62" y="4689">678.00</text>
+<rect x="500" y="4695" width="11.38" height="12" fill="#a05313"/>
+<text x="516.38" y="4706">12527.00</text>
+<text x="20" y="4743">96 · between · secondary/bplus · &gt;= · 50% · MRU/cold</text>
+<rect x="500" y="4727" width="0.64" height="12" fill="#145a86"/>
+<text x="505.64" y="4738">701.00</text>
+<rect x="500" y="4744" width="11.38" height="12" fill="#a05313"/>
+<text x="516.38" y="4755">12527.00</text>
+<text x="20" y="4792">97 · between · secondary/hash · &lt; · 50% · LRU/cold</text>
+<rect x="500" y="4776" width="0.62" height="12" fill="#145a86"/>
+<text x="505.62" y="4787">680.00</text>
+<rect x="500" y="4793" width="11.38" height="12" fill="#a05313"/>
+<text x="516.38" y="4804">12527.00</text>
+<text x="20" y="4841">98 · between · secondary/hash · &lt; · 50% · MRU/cold</text>
+<rect x="500" y="4825" width="0.62" height="12" fill="#145a86"/>
+<text x="505.62" y="4836">680.00</text>
+<rect x="500" y="4842" width="11.38" height="12" fill="#a05313"/>
+<text x="516.38" y="4853">12527.00</text>
+<text x="20" y="4890">99 · between · secondary/hash · &lt;= · 50% · LRU/cold</text>
+<rect x="500" y="4874" width="0.62" height="12" fill="#145a86"/>
+<text x="505.62" y="4885">680.00</text>
+<rect x="500" y="4891" width="11.38" height="12" fill="#a05313"/>
+<text x="516.38" y="4902">12527.00</text>
+<text x="20" y="4939">100 · between · secondary/hash · &lt;= · 50% · MRU/cold</text>
+<rect x="500" y="4923" width="0.62" height="12" fill="#145a86"/>
+<text x="505.62" y="4934">680.00</text>
+<rect x="500" y="4940" width="11.38" height="12" fill="#a05313"/>
+<text x="516.38" y="4951">12527.00</text>
+<text x="20" y="4988">101 · between · secondary/hash · &gt; · 50% · LRU/cold</text>
+<rect x="500" y="4972" width="0.62" height="12" fill="#145a86"/>
+<text x="505.62" y="4983">687.00</text>
+<rect x="500" y="4989" width="11.38" height="12" fill="#a05313"/>
+<text x="516.38" y="5000">12527.00</text>
+<text x="20" y="5037">102 · between · secondary/hash · &gt; · 50% · MRU/cold</text>
+<rect x="500" y="5021" width="0.62" height="12" fill="#145a86"/>
+<text x="505.62" y="5032">687.00</text>
+<rect x="500" y="5038" width="11.38" height="12" fill="#a05313"/>
+<text x="516.38" y="5049">12527.00</text>
+<text x="20" y="5086">103 · between · secondary/hash · &gt;= · 50% · LRU/cold</text>
+<rect x="500" y="5070" width="0.62" height="12" fill="#145a86"/>
+<text x="505.62" y="5081">686.00</text>
+<rect x="500" y="5087" width="11.38" height="12" fill="#a05313"/>
+<text x="516.38" y="5098">12527.00</text>
+<text x="20" y="5135">104 · between · secondary/hash · &gt;= · 50% · MRU/cold</text>
+<rect x="500" y="5119" width="0.62" height="12" fill="#145a86"/>
+<text x="505.62" y="5130">686.00</text>
+<rect x="500" y="5136" width="11.38" height="12" fill="#a05313"/>
+<text x="516.38" y="5147">12527.00</text>
+<text x="20" y="5184">105 · block_nested_loop · scan/scan · small/small · LRU/cold</text>
+<rect x="500" y="5168" width="0.02" height="12" fill="#145a86"/>
+<text x="505.02" y="5179">21.00</text>
+<rect x="500" y="5185" width="0.02" height="12" fill="#a05313"/>
+<text x="505.02" y="5196">21.00</text>
+<text x="20" y="5233">106 · block_nested_loop · scan/scan · small/small · MRU/cold</text>
+<rect x="500" y="5217" width="0.02" height="12" fill="#145a86"/>
+<text x="505.02" y="5228">21.00</text>
+<rect x="500" y="5234" width="0.02" height="12" fill="#a05313"/>
+<text x="505.02" y="5245">21.00</text>
+<text x="20" y="5282">107 · block_nested_loop · scan/scan · small/large · LRU/cold</text>
+<rect x="500" y="5266" width="1.18" height="12" fill="#145a86"/>
+<text x="506.18" y="5277">1295.00</text>
+<rect x="500" y="5283" width="1.18" height="12" fill="#a05313"/>
+<text x="506.18" y="5294">1295.00</text>
+<text x="20" y="5331">108 · block_nested_loop · scan/scan · small/large · MRU/cold</text>
+<rect x="500" y="5315" width="1.18" height="12" fill="#145a86"/>
+<text x="506.18" y="5326">1295.00</text>
+<rect x="500" y="5332" width="1.18" height="12" fill="#a05313"/>
+<text x="506.18" y="5343">1295.00</text>
+<text x="20" y="5380">109 · block_nested_loop · scan/scan · large/large · LRU/cold</text>
+<rect x="500" y="5364" width="15.42" height="12" fill="#145a86"/>
+<text x="520.42" y="5375">16980.00</text>
+<rect x="500" y="5381" width="15.42" height="12" fill="#a05313"/>
+<text x="520.42" y="5392">16980.00</text>
+<text x="20" y="5429">110 · block_nested_loop · scan/scan · large/large · MRU/cold</text>
+<rect x="500" y="5413" width="15.07" height="12" fill="#145a86"/>
+<text x="520.07" y="5424">16596.00</text>
+<rect x="500" y="5430" width="15.42" height="12" fill="#a05313"/>
+<text x="520.42" y="5441">16980.00</text>
+<text x="20" y="5478">111 · block_nested_loop · primary/scan · small/small · LRU/cold</text>
+<rect x="500" y="5462" width="0.02" height="12" fill="#145a86"/>
+<text x="505.02" y="5473">22.00</text>
+<rect x="500" y="5479" width="0.02" height="12" fill="#a05313"/>
+<text x="505.02" y="5490">21.00</text>
+<text x="20" y="5527">112 · block_nested_loop · primary/scan · small/small · MRU/cold</text>
+<rect x="500" y="5511" width="0.02" height="12" fill="#145a86"/>
+<text x="505.02" y="5522">22.00</text>
+<rect x="500" y="5528" width="0.02" height="12" fill="#a05313"/>
+<text x="505.02" y="5539">21.00</text>
+<text x="20" y="5576">113 · block_nested_loop · primary/scan · small/large · LRU/cold</text>
+<rect x="500" y="5560" width="1.18" height="12" fill="#145a86"/>
+<text x="506.18" y="5571">1296.00</text>
+<rect x="500" y="5577" width="1.18" height="12" fill="#a05313"/>
+<text x="506.18" y="5588">1295.00</text>
+<text x="20" y="5625">114 · block_nested_loop · primary/scan · small/large · MRU/cold</text>
+<rect x="500" y="5609" width="1.18" height="12" fill="#145a86"/>
+<text x="506.18" y="5620">1296.00</text>
+<rect x="500" y="5626" width="1.18" height="12" fill="#a05313"/>
+<text x="506.18" y="5637">1295.00</text>
+<text x="20" y="5674">115 · block_nested_loop · primary/scan · large/large · LRU/cold</text>
+<rect x="500" y="5658" width="15.42" height="12" fill="#145a86"/>
+<text x="520.42" y="5669">16983.00</text>
+<rect x="500" y="5675" width="15.42" height="12" fill="#a05313"/>
+<text x="520.42" y="5686">16982.00</text>
+<text x="20" y="5723">116 · block_nested_loop · primary/scan · large/large · MRU/cold</text>
+<rect x="500" y="5707" width="14.88" height="12" fill="#145a86"/>
+<text x="519.88" y="5718">16383.00</text>
+<rect x="500" y="5724" width="15.42" height="12" fill="#a05313"/>
+<text x="520.42" y="5735">16982.00</text>
+<text x="20" y="5772">117 · block_nested_loop · primary/primary · small/small · LRU/cold</text>
+<rect x="500" y="5756" width="0.02" height="12" fill="#145a86"/>
+<text x="505.02" y="5767">23.00</text>
+<rect x="500" y="5773" width="0.02" height="12" fill="#a05313"/>
+<text x="505.02" y="5784">21.00</text>
+<text x="20" y="5821">118 · block_nested_loop · primary/primary · small/small · MRU/cold</text>
+<rect x="500" y="5805" width="0.02" height="12" fill="#145a86"/>
+<text x="505.02" y="5816">23.00</text>
+<rect x="500" y="5822" width="0.02" height="12" fill="#a05313"/>
+<text x="505.02" y="5833">21.00</text>
+<text x="20" y="5870">119 · block_nested_loop · primary/primary · small/large · LRU/cold</text>
+<rect x="500" y="5854" width="1.19" height="12" fill="#145a86"/>
+<text x="506.19" y="5865">1308.00</text>
+<rect x="500" y="5871" width="1.19" height="12" fill="#a05313"/>
+<text x="506.19" y="5882">1306.00</text>
+<text x="20" y="5919">120 · block_nested_loop · primary/primary · small/large · MRU/cold</text>
+<rect x="500" y="5903" width="1.19" height="12" fill="#145a86"/>
+<text x="506.19" y="5914">1308.00</text>
+<rect x="500" y="5920" width="1.19" height="12" fill="#a05313"/>
+<text x="506.19" y="5931">1306.00</text>
+<text x="20" y="5968">121 · block_nested_loop · primary/primary · large/large · LRU/cold</text>
+<rect x="500" y="5952" width="15.54" height="12" fill="#145a86"/>
+<text x="520.54" y="5963">17114.00</text>
+<rect x="500" y="5969" width="15.54" height="12" fill="#a05313"/>
+<text x="520.54" y="5980">17112.00</text>
+<text x="20" y="6017">122 · block_nested_loop · primary/primary · large/large · MRU/cold</text>
+<rect x="500" y="6001" width="15.53" height="12" fill="#145a86"/>
+<text x="520.53" y="6012">17104.00</text>
+<rect x="500" y="6018" width="15.54" height="12" fill="#a05313"/>
+<text x="520.54" y="6029">17112.00</text>
+<text x="20" y="6066">123 · block_nested_loop · primary/secondary · small/small · LRU/cold</text>
+<rect x="500" y="6050" width="0.02" height="12" fill="#145a86"/>
+<text x="505.02" y="6061">23.00</text>
+<rect x="500" y="6067" width="0.02" height="12" fill="#a05313"/>
+<text x="505.02" y="6078">21.00</text>
+<text x="20" y="6115">124 · block_nested_loop · primary/secondary · small/small · MRU/cold</text>
+<rect x="500" y="6099" width="0.02" height="12" fill="#145a86"/>
+<text x="505.02" y="6110">23.00</text>
+<rect x="500" y="6116" width="0.02" height="12" fill="#a05313"/>
+<text x="505.02" y="6127">21.00</text>
+<text x="20" y="6164">125 · block_nested_loop · primary/secondary · small/large · LRU/cold</text>
+<rect x="500" y="6148" width="20.78" height="12" fill="#145a86"/>
+<text x="525.78" y="6159">22882.00</text>
+<rect x="500" y="6165" width="1.18" height="12" fill="#a05313"/>
+<text x="506.18" y="6176">1295.00</text>
+<text x="20" y="6213">126 · block_nested_loop · primary/secondary · small/large · MRU/cold</text>
+<rect x="500" y="6197" width="20.03" height="12" fill="#145a86"/>
+<text x="525.03" y="6208">22057.00</text>
+<rect x="500" y="6214" width="1.18" height="12" fill="#a05313"/>
+<text x="506.18" y="6225">1295.00</text>
+<text x="20" y="6262">127 · block_nested_loop · primary/secondary · large/large · LRU/cold</text>
+<rect x="500" y="6246" width="284.88" height="12" fill="#145a86"/>
+<text x="789.88" y="6257">313722.00</text>
+<rect x="500" y="6263" width="15.42" height="12" fill="#a05313"/>
+<text x="520.42" y="6274">16982.00</text>
+<text x="20" y="6311">128 · block_nested_loop · primary/secondary · large/large · MRU/cold</text>
+<rect x="500" y="6295" width="284.20" height="12" fill="#145a86"/>
+<text x="789.20" y="6306">312976.00</text>
+<rect x="500" y="6312" width="15.42" height="12" fill="#a05313"/>
+<text x="520.42" y="6323">16982.00</text>
+<text x="20" y="6360">129 · block_nested_loop · secondary/secondary · small/small · LRU/cold</text>
+<rect x="500" y="6344" width="0.02" height="12" fill="#145a86"/>
+<text x="505.02" y="6355">23.00</text>
+<rect x="500" y="6361" width="0.02" height="12" fill="#a05313"/>
+<text x="505.02" y="6372">21.00</text>
+<text x="20" y="6409">130 · block_nested_loop · secondary/secondary · small/small · MRU/cold</text>
+<rect x="500" y="6393" width="0.02" height="12" fill="#145a86"/>
+<text x="505.02" y="6404">23.00</text>
+<rect x="500" y="6410" width="0.02" height="12" fill="#a05313"/>
+<text x="505.02" y="6421">21.00</text>
+<text x="20" y="6458">131 · block_nested_loop · secondary/secondary · small/large · LRU/cold</text>
+<rect x="500" y="6442" width="20.78" height="12" fill="#145a86"/>
+<text x="525.78" y="6453">22882.00</text>
+<rect x="500" y="6459" width="1.18" height="12" fill="#a05313"/>
+<text x="506.18" y="6470">1295.00</text>
+<text x="20" y="6507">132 · block_nested_loop · secondary/secondary · small/large · MRU/cold</text>
+<rect x="500" y="6491" width="20.10" height="12" fill="#145a86"/>
+<text x="525.10" y="6502">22136.00</text>
+<rect x="500" y="6508" width="1.18" height="12" fill="#a05313"/>
+<text x="506.18" y="6519">1295.00</text>
+<text x="20" y="6556">133 · block_nested_loop · secondary/secondary · large/large · LRU/cold</text>
+<rect x="500" y="6540" width="416.31" height="12" fill="#145a86"/>
+<text x="921.31" y="6551">458464.00</text>
+<rect x="500" y="6557" width="15.42" height="12" fill="#a05313"/>
+<text x="520.42" y="6568">16980.00</text>
+<text x="20" y="6605">134 · block_nested_loop · secondary/secondary · large/large · MRU/cold</text>
+<rect x="500" y="6589" width="420.00" height="12" fill="#145a86"/>
+<text x="925.00" y="6600">462527.00</text>
+<rect x="500" y="6606" width="15.42" height="12" fill="#a05313"/>
+<text x="520.42" y="6617">16980.00</text>
+<text x="20" y="6654">135 · sort_merge · scan/scan · small/small · LRU/cold</text>
+<rect x="500" y="6638" width="0.12" height="12" fill="#145a86"/>
+<text x="505.12" y="6649">128.00</text>
+<rect x="500" y="6655" width="0.06" height="12" fill="#a05313"/>
+<text x="505.06" y="6666">63.00</text>
+<text x="20" y="6703">136 · sort_merge · scan/scan · small/small · MRU/cold</text>
+<rect x="500" y="6687" width="0.12" height="12" fill="#145a86"/>
+<text x="505.12" y="6698">128.00</text>
+<rect x="500" y="6704" width="0.06" height="12" fill="#a05313"/>
+<text x="505.06" y="6715">63.00</text>
+<text x="20" y="6752">137 · sort_merge · scan/scan · small/large · LRU/cold</text>
+<rect x="500" y="6736" width="19.33" height="12" fill="#145a86"/>
+<text x="524.33" y="6747">21289.00</text>
+<rect x="500" y="6753" width="3.53" height="12" fill="#a05313"/>
+<text x="508.53" y="6764">3885.00</text>
+<text x="20" y="6801">138 · sort_merge · scan/scan · small/large · MRU/cold</text>
+<rect x="500" y="6785" width="19.32" height="12" fill="#145a86"/>
+<text x="524.32" y="6796">21275.00</text>
+<rect x="500" y="6802" width="3.53" height="12" fill="#a05313"/>
+<text x="508.53" y="6813">3885.00</text>
+<text x="20" y="6850">139 · sort_merge · scan/scan · large/large · LRU/cold</text>
+<rect x="500" y="6834" width="21.60" height="12" fill="#145a86"/>
+<text x="526.60" y="6845">23784.00</text>
+<rect x="500" y="6851" width="4.12" height="12" fill="#a05313"/>
+<text x="509.12" y="6862">4536.00</text>
+<text x="20" y="6899">140 · sort_merge · scan/scan · large/large · MRU/cold</text>
+<rect x="500" y="6883" width="21.58" height="12" fill="#145a86"/>
+<text x="526.58" y="6894">23763.00</text>
+<rect x="500" y="6900" width="4.12" height="12" fill="#a05313"/>
+<text x="509.12" y="6911">4536.00</text>
+<text x="20" y="6948">141 · sort_merge · primary/scan · small/small · LRU/cold</text>
+<rect x="500" y="6932" width="0.09" height="12" fill="#145a86"/>
+<text x="505.09" y="6943">101.00</text>
+<rect x="500" y="6949" width="0.06" height="12" fill="#a05313"/>
+<text x="505.06" y="6960">63.00</text>
+<text x="20" y="6997">142 · sort_merge · primary/scan · small/small · MRU/cold</text>
+<rect x="500" y="6981" width="0.09" height="12" fill="#145a86"/>
+<text x="505.09" y="6992">101.00</text>
+<rect x="500" y="6998" width="0.06" height="12" fill="#a05313"/>
+<text x="505.06" y="7009">63.00</text>
+<text x="20" y="7046">143 · sort_merge · primary/scan · small/large · LRU/cold</text>
+<rect x="500" y="7030" width="19.31" height="12" fill="#145a86"/>
+<text x="524.31" y="7041">21261.00</text>
+<rect x="500" y="7047" width="3.53" height="12" fill="#a05313"/>
+<text x="508.53" y="7058">3885.00</text>
+<text x="20" y="7095">144 · sort_merge · primary/scan · small/large · MRU/cold</text>
+<rect x="500" y="7079" width="19.29" height="12" fill="#145a86"/>
+<text x="524.29" y="7090">21248.00</text>
+<rect x="500" y="7096" width="3.53" height="12" fill="#a05313"/>
+<text x="508.53" y="7107">3885.00</text>
+<text x="20" y="7144">145 · sort_merge · primary/scan · large/large · LRU/cold</text>
+<rect x="500" y="7128" width="19.48" height="12" fill="#145a86"/>
+<text x="524.48" y="7139">21453.00</text>
+<rect x="500" y="7145" width="4.12" height="12" fill="#a05313"/>
+<text x="509.12" y="7156">4542.00</text>
+<text x="20" y="7193">146 · sort_merge · primary/scan · large/large · MRU/cold</text>
+<rect x="500" y="7177" width="19.47" height="12" fill="#145a86"/>
+<text x="524.47" y="7188">21438.00</text>
+<rect x="500" y="7194" width="4.12" height="12" fill="#a05313"/>
+<text x="509.12" y="7205">4542.00</text>
+<text x="20" y="7242">147 · sort_merge · primary/primary · small/small · LRU/cold</text>
+<rect x="500" y="7226" width="0.02" height="12" fill="#145a86"/>
+<text x="505.02" y="7237">23.00</text>
+<rect x="500" y="7243" width="0.06" height="12" fill="#a05313"/>
+<text x="505.06" y="7254">63.00</text>
+<text x="20" y="7291">148 · sort_merge · primary/primary · small/small · MRU/cold</text>
+<rect x="500" y="7275" width="0.02" height="12" fill="#145a86"/>
+<text x="505.02" y="7286">23.00</text>
+<rect x="500" y="7292" width="0.06" height="12" fill="#a05313"/>
+<text x="505.06" y="7303">63.00</text>
+<text x="20" y="7340">149 · sort_merge · primary/primary · small/large · LRU/cold</text>
+<rect x="500" y="7324" width="1.19" height="12" fill="#145a86"/>
+<text x="506.19" y="7335">1308.00</text>
+<rect x="500" y="7341" width="3.56" height="12" fill="#a05313"/>
+<text x="508.56" y="7352">3918.00</text>
+<text x="20" y="7389">150 · sort_merge · primary/primary · small/large · MRU/cold</text>
+<rect x="500" y="7373" width="1.19" height="12" fill="#145a86"/>
+<text x="506.19" y="7384">1308.00</text>
+<rect x="500" y="7390" width="3.56" height="12" fill="#a05313"/>
+<text x="508.56" y="7401">3918.00</text>
+<text x="20" y="7438">151 · sort_merge · primary/primary · large/large · LRU/cold</text>
+<rect x="500" y="7422" width="1.39" height="12" fill="#145a86"/>
+<text x="506.39" y="7433">1526.00</text>
+<rect x="500" y="7439" width="4.15" height="12" fill="#a05313"/>
+<text x="509.15" y="7450">4572.00</text>
+<text x="20" y="7487">152 · sort_merge · primary/primary · large/large · MRU/cold</text>
+<rect x="500" y="7471" width="1.39" height="12" fill="#145a86"/>
+<text x="506.39" y="7482">1526.00</text>
+<rect x="500" y="7488" width="4.15" height="12" fill="#a05313"/>
+<text x="509.15" y="7499">4572.00</text>
+<text x="20" y="7536">153 · sort_merge · primary/secondary · small/small · LRU/cold</text>
+<rect x="500" y="7520" width="0.02" height="12" fill="#145a86"/>
+<text x="505.02" y="7531">23.00</text>
+<rect x="500" y="7537" width="0.06" height="12" fill="#a05313"/>
+<text x="505.06" y="7548">63.00</text>
+<text x="20" y="7585">154 · sort_merge · primary/secondary · small/small · MRU/cold</text>
+<rect x="500" y="7569" width="0.02" height="12" fill="#145a86"/>
+<text x="505.02" y="7580">23.00</text>
+<rect x="500" y="7586" width="0.06" height="12" fill="#a05313"/>
+<text x="505.06" y="7597">63.00</text>
+<text x="20" y="7634">155 · sort_merge · primary/secondary · small/large · LRU/cold</text>
+<rect x="500" y="7618" width="20.78" height="12" fill="#145a86"/>
+<text x="525.78" y="7629">22882.00</text>
+<rect x="500" y="7635" width="3.53" height="12" fill="#a05313"/>
+<text x="508.53" y="7646">3885.00</text>
+<text x="20" y="7683">156 · sort_merge · primary/secondary · small/large · MRU/cold</text>
+<rect x="500" y="7667" width="20.03" height="12" fill="#145a86"/>
+<text x="525.03" y="7678">22057.00</text>
+<rect x="500" y="7684" width="3.53" height="12" fill="#a05313"/>
+<text x="508.53" y="7695">3885.00</text>
+<text x="20" y="7732">157 · sort_merge · primary/secondary · large/large · LRU/cold</text>
+<rect x="500" y="7716" width="22.10" height="12" fill="#145a86"/>
+<text x="527.10" y="7727">24342.00</text>
+<rect x="500" y="7733" width="4.12" height="12" fill="#a05313"/>
+<text x="509.12" y="7744">4542.00</text>
+<text x="20" y="7781">158 · sort_merge · primary/secondary · large/large · MRU/cold</text>
+<rect x="500" y="7765" width="22.08" height="12" fill="#145a86"/>
+<text x="527.08" y="7776">24316.00</text>
+<rect x="500" y="7782" width="4.12" height="12" fill="#a05313"/>
+<text x="509.12" y="7793">4542.00</text>
+<text x="20" y="7830">159 · sort_merge · secondary/secondary · small/small · LRU/cold</text>
+<rect x="500" y="7814" width="0.02" height="12" fill="#145a86"/>
+<text x="505.02" y="7825">23.00</text>
+<rect x="500" y="7831" width="0.06" height="12" fill="#a05313"/>
+<text x="505.06" y="7842">63.00</text>
+<text x="20" y="7879">160 · sort_merge · secondary/secondary · small/small · MRU/cold</text>
+<rect x="500" y="7863" width="0.02" height="12" fill="#145a86"/>
+<text x="505.02" y="7874">23.00</text>
+<rect x="500" y="7880" width="0.06" height="12" fill="#a05313"/>
+<text x="505.06" y="7891">63.00</text>
+<text x="20" y="7928">161 · sort_merge · secondary/secondary · small/large · LRU/cold</text>
+<rect x="500" y="7912" width="20.78" height="12" fill="#145a86"/>
+<text x="525.78" y="7923">22886.00</text>
+<rect x="500" y="7929" width="3.53" height="12" fill="#a05313"/>
+<text x="508.53" y="7940">3885.00</text>
+<text x="20" y="7977">162 · sort_merge · secondary/secondary · small/large · MRU/cold</text>
+<rect x="500" y="7961" width="20.05" height="12" fill="#145a86"/>
+<text x="525.05" y="7972">22084.00</text>
+<rect x="500" y="7978" width="3.53" height="12" fill="#a05313"/>
+<text x="508.53" y="7989">3885.00</text>
+<text x="20" y="8026">163 · sort_merge · secondary/secondary · large/large · LRU/cold</text>
+<rect x="500" y="8010" width="22.39" height="12" fill="#145a86"/>
+<text x="527.39" y="8021">24657.00</text>
+<rect x="500" y="8027" width="4.12" height="12" fill="#a05313"/>
+<text x="509.12" y="8038">4536.00</text>
+<text x="20" y="8075">164 · sort_merge · secondary/secondary · large/large · MRU/cold</text>
+<rect x="500" y="8059" width="22.44" height="12" fill="#145a86"/>
+<text x="527.44" y="8070">24715.00</text>
+<rect x="500" y="8076" width="4.12" height="12" fill="#a05313"/>
+<text x="509.12" y="8087">4536.00</text>
+<text x="20" y="8124">165 · partition_hash · scan/scan · small/small · LRU/cold</text>
+<rect x="500" y="8108" width="0.30" height="12" fill="#145a86"/>
+<text x="505.30" y="8119">332.00</text>
+<rect x="500" y="8125" width="0.06" height="12" fill="#a05313"/>
+<text x="505.06" y="8136">63.00</text>
+<text x="20" y="8173">166 · partition_hash · scan/scan · small/small · MRU/cold</text>
+<rect x="500" y="8157" width="0.30" height="12" fill="#145a86"/>
+<text x="505.30" y="8168">333.00</text>
+<rect x="500" y="8174" width="0.06" height="12" fill="#a05313"/>
+<text x="505.06" y="8185">63.00</text>
+<text x="20" y="8222">167 · partition_hash · scan/scan · small/large · LRU/cold</text>
+<rect x="500" y="8206" width="7.29" height="12" fill="#145a86"/>
+<text x="512.29" y="8217">8032.00</text>
+<rect x="500" y="8223" width="3.53" height="12" fill="#a05313"/>
+<text x="508.53" y="8234">3885.00</text>
+<text x="20" y="8271">168 · partition_hash · scan/scan · small/large · MRU/cold</text>
+<rect x="500" y="8255" width="7.29" height="12" fill="#145a86"/>
+<text x="512.29" y="8266">8032.00</text>
+<rect x="500" y="8272" width="3.53" height="12" fill="#a05313"/>
+<text x="508.53" y="8283">3885.00</text>
+<text x="20" y="8320">169 · partition_hash · scan/scan · large/large · LRU/cold</text>
+<rect x="500" y="8304" width="8.47" height="12" fill="#145a86"/>
+<text x="513.47" y="8315">9325.00</text>
+<rect x="500" y="8321" width="4.12" height="12" fill="#a05313"/>
+<text x="509.12" y="8332">4536.00</text>
+<text x="20" y="8369">170 · partition_hash · scan/scan · large/large · MRU/cold</text>
+<rect x="500" y="8353" width="8.47" height="12" fill="#145a86"/>
+<text x="513.47" y="8364">9326.00</text>
+<rect x="500" y="8370" width="4.12" height="12" fill="#a05313"/>
+<text x="509.12" y="8381">4536.00</text>
+<text x="20" y="8418">171 · partition_hash · primary/scan · small/small · LRU/cold</text>
+<rect x="500" y="8402" width="0.30" height="12" fill="#145a86"/>
+<text x="505.30" y="8413">333.00</text>
+<rect x="500" y="8419" width="0.06" height="12" fill="#a05313"/>
+<text x="505.06" y="8430">63.00</text>
+<text x="20" y="8467">172 · partition_hash · primary/scan · small/small · MRU/cold</text>
+<rect x="500" y="8451" width="0.30" height="12" fill="#145a86"/>
+<text x="505.30" y="8462">334.00</text>
+<rect x="500" y="8468" width="0.06" height="12" fill="#a05313"/>
+<text x="505.06" y="8479">63.00</text>
+<text x="20" y="8516">173 · partition_hash · primary/scan · small/large · LRU/cold</text>
+<rect x="500" y="8500" width="7.29" height="12" fill="#145a86"/>
+<text x="512.29" y="8511">8033.00</text>
+<rect x="500" y="8517" width="3.53" height="12" fill="#a05313"/>
+<text x="508.53" y="8528">3885.00</text>
+<text x="20" y="8565">174 · partition_hash · primary/scan · small/large · MRU/cold</text>
+<rect x="500" y="8549" width="7.29" height="12" fill="#145a86"/>
+<text x="512.29" y="8560">8033.00</text>
+<rect x="500" y="8566" width="3.53" height="12" fill="#a05313"/>
+<text x="508.53" y="8577">3885.00</text>
+<text x="20" y="8614">175 · partition_hash · primary/scan · large/large · LRU/cold</text>
+<rect x="500" y="8598" width="8.47" height="12" fill="#145a86"/>
+<text x="513.47" y="8609">9328.00</text>
+<rect x="500" y="8615" width="4.12" height="12" fill="#a05313"/>
+<text x="509.12" y="8626">4542.00</text>
+<text x="20" y="8663">176 · partition_hash · primary/scan · large/large · MRU/cold</text>
+<rect x="500" y="8647" width="8.47" height="12" fill="#145a86"/>
+<text x="513.47" y="8658">9329.00</text>
+<rect x="500" y="8664" width="4.12" height="12" fill="#a05313"/>
+<text x="509.12" y="8675">4542.00</text>
+<text x="20" y="8712">177 · partition_hash · primary/primary · small/small · LRU/cold</text>
+<rect x="500" y="8696" width="0.30" height="12" fill="#145a86"/>
+<text x="505.30" y="8707">334.00</text>
+<rect x="500" y="8713" width="0.06" height="12" fill="#a05313"/>
+<text x="505.06" y="8724">63.00</text>
+<text x="20" y="8761">178 · partition_hash · primary/primary · small/small · MRU/cold</text>
+<rect x="500" y="8745" width="0.30" height="12" fill="#145a86"/>
+<text x="505.30" y="8756">335.00</text>
+<rect x="500" y="8762" width="0.06" height="12" fill="#a05313"/>
+<text x="505.06" y="8773">63.00</text>
+<text x="20" y="8810">179 · partition_hash · primary/primary · small/large · LRU/cold</text>
+<rect x="500" y="8794" width="7.30" height="12" fill="#145a86"/>
+<text x="512.30" y="8805">8040.00</text>
+<rect x="500" y="8811" width="3.56" height="12" fill="#a05313"/>
+<text x="508.56" y="8822">3918.00</text>
+<text x="20" y="8859">180 · partition_hash · primary/primary · small/large · MRU/cold</text>
+<rect x="500" y="8843" width="7.30" height="12" fill="#145a86"/>
+<text x="512.30" y="8854">8040.00</text>
+<rect x="500" y="8860" width="3.56" height="12" fill="#a05313"/>
+<text x="508.56" y="8871">3918.00</text>
+<text x="20" y="8908">181 · partition_hash · primary/primary · large/large · LRU/cold</text>
+<rect x="500" y="8892" width="8.48" height="12" fill="#145a86"/>
+<text x="513.48" y="8903">9339.00</text>
+<rect x="500" y="8909" width="4.15" height="12" fill="#a05313"/>
+<text x="509.15" y="8920">4572.00</text>
+<text x="20" y="8957">182 · partition_hash · primary/primary · large/large · MRU/cold</text>
+<rect x="500" y="8941" width="8.48" height="12" fill="#145a86"/>
+<text x="513.48" y="8952">9340.00</text>
+<rect x="500" y="8958" width="4.15" height="12" fill="#a05313"/>
+<text x="509.15" y="8969">4572.00</text>
+<text x="20" y="9006">183 · partition_hash · primary/secondary · small/small · LRU/cold</text>
+<rect x="500" y="8990" width="0.30" height="12" fill="#145a86"/>
+<text x="505.30" y="9001">334.00</text>
+<rect x="500" y="9007" width="0.06" height="12" fill="#a05313"/>
+<text x="505.06" y="9018">63.00</text>
+<text x="20" y="9055">184 · partition_hash · primary/secondary · small/small · MRU/cold</text>
+<rect x="500" y="9039" width="0.30" height="12" fill="#145a86"/>
+<text x="505.30" y="9050">335.00</text>
+<rect x="500" y="9056" width="0.06" height="12" fill="#a05313"/>
+<text x="505.06" y="9067">63.00</text>
+<text x="20" y="9104">185 · partition_hash · primary/secondary · small/large · LRU/cold</text>
+<rect x="500" y="9088" width="26.89" height="12" fill="#145a86"/>
+<text x="531.89" y="9099">29614.00</text>
+<rect x="500" y="9105" width="3.53" height="12" fill="#a05313"/>
+<text x="508.53" y="9116">3885.00</text>
+<text x="20" y="9153">186 · partition_hash · primary/secondary · small/large · MRU/cold</text>
+<rect x="500" y="9137" width="26.14" height="12" fill="#145a86"/>
+<text x="531.14" y="9148">28789.00</text>
+<rect x="500" y="9154" width="3.53" height="12" fill="#a05313"/>
+<text x="508.53" y="9165">3885.00</text>
+<text x="20" y="9202">187 · partition_hash · primary/secondary · large/large · LRU/cold</text>
+<rect x="500" y="9186" width="29.20" height="12" fill="#145a86"/>
+<text x="534.20" y="9197">32155.00</text>
+<rect x="500" y="9203" width="4.12" height="12" fill="#a05313"/>
+<text x="509.12" y="9214">4542.00</text>
+<text x="20" y="9251">188 · partition_hash · primary/secondary · large/large · MRU/cold</text>
+<rect x="500" y="9235" width="29.18" height="12" fill="#145a86"/>
+<text x="534.18" y="9246">32130.00</text>
+<rect x="500" y="9252" width="4.12" height="12" fill="#a05313"/>
+<text x="509.12" y="9263">4542.00</text>
+<text x="20" y="9300">189 · partition_hash · secondary/secondary · small/small · LRU/cold</text>
+<rect x="500" y="9284" width="0.30" height="12" fill="#145a86"/>
+<text x="505.30" y="9295">334.00</text>
+<rect x="500" y="9301" width="0.06" height="12" fill="#a05313"/>
+<text x="505.06" y="9312">63.00</text>
+<text x="20" y="9349">190 · partition_hash · secondary/secondary · small/small · MRU/cold</text>
+<rect x="500" y="9333" width="0.30" height="12" fill="#145a86"/>
+<text x="505.30" y="9344">335.00</text>
+<rect x="500" y="9350" width="0.06" height="12" fill="#a05313"/>
+<text x="505.06" y="9361">63.00</text>
+<text x="20" y="9398">191 · partition_hash · secondary/secondary · small/large · LRU/cold</text>
+<rect x="500" y="9382" width="26.89" height="12" fill="#145a86"/>
+<text x="531.89" y="9393">29614.00</text>
+<rect x="500" y="9399" width="3.53" height="12" fill="#a05313"/>
+<text x="508.53" y="9410">3885.00</text>
+<text x="20" y="9447">192 · partition_hash · secondary/secondary · small/large · MRU/cold</text>
+<rect x="500" y="9431" width="26.21" height="12" fill="#145a86"/>
+<text x="531.21" y="9442">28868.00</text>
+<rect x="500" y="9448" width="3.53" height="12" fill="#a05313"/>
+<text x="508.53" y="9459">3885.00</text>
+<text x="20" y="9496">193 · partition_hash · secondary/secondary · large/large · LRU/cold</text>
+<rect x="500" y="9480" width="29.23" height="12" fill="#145a86"/>
+<text x="534.23" y="9491">32186.00</text>
+<rect x="500" y="9497" width="4.12" height="12" fill="#a05313"/>
+<text x="509.12" y="9508">4536.00</text>
+<text x="20" y="9545">194 · partition_hash · secondary/secondary · large/large · MRU/cold</text>
+<rect x="500" y="9529" width="30.10" height="12" fill="#145a86"/>
+<text x="535.10" y="9540">33149.00</text>
+<rect x="500" y="9546" width="4.12" height="12" fill="#a05313"/>
+<text x="509.12" y="9557">4536.00</text>
+</g></svg>

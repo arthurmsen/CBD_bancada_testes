@@ -76,11 +76,14 @@ def _hash_buckets(widths):
 
 
 def build(context: StorageContext, schema: Schema, rows: list[Row], field: str, access: str,
-          organization: str, seed: int, *, unique_secondary: bool = False) -> PhysicalRelation:
+          organization: str, seed: int, *, unique_secondary: bool = False,
+          cluster_secondary: bool = True) -> PhysicalRelation:
     """Materializar uma variante física a partir das mesmas tuplas do SQLite."""
     filename = f"{schema.relation}.bin"
     index_file = f"{schema.relation}.idx"
-    primary_field = field if access == "primary" else schema.primary_key
+    clustered = (cluster_secondary and access == "secondary" and not unique_secondary
+                 and organization in ("hash", "bplus"))
+    primary_field = field if access == "primary" or clustered else schema.primary_key
     primary = None
     if organization == "heap":
         table = heap.create(context, filename, schema)
@@ -93,6 +96,8 @@ def build(context: StorageContext, schema: Schema, rows: list[Row], field: str, 
         if organization == "hash":
             count = _hash_buckets(len(codec.encode(schema, row)) + 4 for row in rows)
             buckets.create(table, primary, count, seed & 0xFFFFFFFF)
+            if clustered:
+                rows = sorted(rows, key=lambda row: (row[field] is not None, row[field]))
             located = [Located(buckets.insert(table, primary, row[primary_field], row), row) for row in rows]
         else:
             tree.bulk_load(table, primary, (Located(RID(0, 0), row) for row in rows))
