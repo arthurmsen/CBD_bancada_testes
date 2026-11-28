@@ -53,6 +53,7 @@ A suíte completa passou com 32 testes. Em uma execução adicional com as mesma
 
 
 ## Frente 3 - Hash externo primário e secundário
+## Frente 2 — Árvore B+ primária e secundária
 
 ### Contrato para integração
 
@@ -78,3 +79,26 @@ A suíte completa passou com 32 testes. Em uma execução adicional com as mesma
 O prompt de Paulo César Vaz está no [relatório de uso de IA](RELATORIO_IA.md). A primeira implementação está no commit `a7ac6a4`. O teste de falha ao inicializar um overflow mostrou que uma nova tentativa estendia o arquivo novamente. Para uma cadeia com um balde e um overflow publicado, o arquivo acabava com cinco blocos físicos. A revisão reaproveita o bloco já reservado imediatamente após o último bloco publicado. Com o mesmo teste e reabertura antes da nova tentativa, o arquivo termina com quatro blocos e as duas tuplas permanecem acessíveis.
 
 A suíte na raiz passou com 39 testes, incluindo 7 da Frente 3. Os testes cobrem vetores MurmurHash3, diretório de duas páginas, colisões com três blocos de overflow, busca e remoção na cauda, rejeição de duplicata, multiplicidade, faixa conferida via SQLite e manutenção do secundário sobre o heap real. A mesma carga de estresse com semente 23 preservou 645 registros vivos e invalidou os 175 RIDs removidos em LRU e MRU. As duas políticas registraram 29 blocos de overflow, máximo de 7 por balde e zero pins ao final. A integração com o B+ secundário depende da implementação desse caminho na Frente 2.
+| Criar e reabrir | Crie o arquivo com `FileManager.create_file(caminho, FILE_TYPE_BTREE)`. Na primária, use o mesmo arquivo em `RelationFile` e `IndexSpec`. Na secundária, indique o arquivo da relação em `RelationFile` e o arquivo da B+ em `IndexSpec`. Para reabrir, recupere o mesmo esquema e a mesma especificação. Persista o buffer com `flush_all()` antes de fechar os arquivos. |
+| Carga em massa | `tree.bulk_load(table, spec, rows)` recebe objetos `Located` e exige uma árvore vazia. A primária armazena as tuplas em novas folhas e atribui novos RIDs. A secundária usa os RIDs recebidos. Para construir um secundário sobre uma nova primária, use os `Located` da varredura dessa primária. |
+| Consulta | `tree.open_path(table, spec)` fornece `scan()`, `equal(chave)` e `between(bounds)`. Use `scan(reverse=True)` para percorrer chaves em ordem inversa. As faixas aceitam extremos abertos, fechados ou ausentes. A varredura primária inclui tuplas com chave nula na variante NOT UNIQUE. Igualdade e faixa usam chaves escalares e omitem nulos. |
+| Manutenção | `tree.insert(table, spec, chave, tupla_ou_rid)` e `tree.delete(table, spec, chave, rid)` devolvem uma `Mutation`. Na primária, passe a mutação para `maintenance.update_indexes` antes de voltar a consultar os secundários. `tree.fetch(table, rid)` resolve um RID atual da primária. |
+| Estatísticas | `tree.stats(table, spec)` mede altura, cardinalidade, blocos e ocupação por nível, RIDs em overflow e ocupação física total. Colete essa medição fora do intervalo da consulta. |
+
+### Formato físico e ocupação
+
+- O descritor do FileManager guarda a raiz, os extremos da cadeia de folhas e a cardinalidade. Um nó interno ocupa um bloco de 4 KiB. Após o cabeçalho, o limite inferior do primeiro filho vem antes da sequência intercalada de ponteiros, separadores e contagens de folhas descendentes. Cada entrada ocupa 22 bytes. Cabem 186 filhos, com mínimo de 93 em nós internos abaixo da raiz.
+- As folhas reutilizam o cabeçalho de 16 bytes e os slots de 4 bytes da Frente 1. A primária guarda os bytes completos da tupla. A secundária guarda uma entrada por chave escalar com RIDs de 6 bytes, além de um enlace de overflow para listas que excedam o espaço de uma folha. Cada bloco auxiliar comporta 681 RIDs. Separadores de até 13 bytes ficam no próprio nó. Separadores maiores apontam à folha com o menor valor do filho.
+- A ocupação mínima das folhas de entradas uniformes é metade da capacidade em slots, arredondada para cima. Nas folhas com entradas variáveis, o balanceamento tenta preencher pelo menos 2.040 dos 4.080 bytes utilizáveis, contando os slots. O corte preserva a ordem e cada registro íntegro. Há distribuições em que isso impede ocupar metade de todas as folhas. O teste com entradas de cerca de 1.100, 3.800 e 1.100 bytes demonstra uma divisão em três folhas e a fusão após remover a entrada central.
+- A primária agrupa fisicamente as tuplas por sua própria chave e encadeia as folhas nas duas direções. Cada lista do secundário percorre os blocos físicos em ordem de RID. O agrupamento das tuplas pela chave do secundário depende da organização de base. No heap, depende da disposição da carga. Na B+ primária, depende da correlação entre os dois campos. No hash, o agrupamento por balde vem da chave primária usada no hash e da respectiva cadeia de overflow.
+- As mutações preparam as páginas afetadas e publicam os metadados após instalá-las no buffer. A bancada opera com um escritor por vez. A persistência segue o protocolo de flush dos gerentes e a garantia de persistência cobre o encerramento com flush.
+
+### Revisão e evidência
+
+O primeiro teste com separadores UTF-8 longos falhou ao fixar a folha de referência enquanto o nó interno ocupava o único frame de índice. A revisão libera o nó interno antes de consultar outro bloco para comparar a chave longa. O mesmo teste então executa faixa e remoção e termina com zero pins. O código bruto anterior à correção foi copiado para `tmp/frente2_codigo_bruto` na pasta da disciplina.
+
+Os testes também exercitam a divisão de uma raiz interna, a redistribuição e fusão, a reabertura, a reutilização de blocos, 2.041 referências em uma chave secundária e a atualização de RIDs pelo coordenador após movimentos da primária. As faixas são comparadas com SQLite. A resolução sobre hash foi exercitada com um substituto de `buckets.fetch`, pois a Frente 3 ainda precisa fornecer o leitor físico. A suíte completa passou com 41 testes, incluindo nove da Frente 2. Um teste adicional executou 600 inserções e remoções em sequência com cada política, LRU e MRU. Ambas preservaram os 168 registros finais e seus RIDs após reabrir, com zero pins ao fim do percurso.
+
+```powershell
+python -B -m unittest discover -s tests -v
+```
