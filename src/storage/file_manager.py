@@ -73,10 +73,13 @@ class FileManager:
 
     def _resolve_path(self, path: Union[str, Path]) -> Path:
         """Resolve o caminho do arquivo em relação ao diretório base."""
+        if isinstance(path, str) and path in self._open_files:
+            return self._open_files[path].path
         p = Path(path)
         if not p.is_absolute():
             p = self.base_directory / p
-        return p.resolve()
+        handle = self._open_files.get(str(p))
+        return handle.path if handle is not None else p.resolve()
 
     def create_file(
         self,

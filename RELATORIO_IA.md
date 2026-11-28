@@ -81,3 +81,15 @@ Os primeiros experimentos mostraram que a cardinalidade proposta para o detalhe 
 ## Evidências de revisão
 
 Os diagnósticos, refatorações e testes de cada frente estão no [pós-mortem](POST_MORTEM.md). O [guia de integração](AGENTS.MD) registra o estado da validação conjunta e os itens de entrega ainda pendentes. Os resultados citados em cada prompt correspondem à revisão daquela frente.
+
+### Paulo César Vaz — validação do clustering da integração
+
+> Sua meta é fechar o item 2
+
+O item 2 solicitava demonstrar o agrupamento físico exigido no §4.2. A IA ajustou a escolha do campo primário nas variantes clustering, preservou o arranjo anterior como controle e implementou o experimento com RIDs, contadores por arquivo e comparação com SQLite. O método e os resultados estão na seção de clustering da [bancada experimental](BANCADA_EXPERIMENTAL.md).
+
+### Paulo César Vaz — execução da matriz
+
+> Ok, agora o item 1
+
+O item 1 solicitava executar a matriz de avaliação após a revisão de clustering. O executor mede cada caso com LRU e MRU, salva lotes retomáveis e reúne as medições brutas, seus resumos e a identificação da revisão executada. O procedimento de reprodução está na [documentação da bancada](BANCADA_EXPERIMENTAL.md).

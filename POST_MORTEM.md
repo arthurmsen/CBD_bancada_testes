@@ -178,3 +178,11 @@ python -B -m unittest tests.test_benchmark -v
 ```
 
 Na revisão usada para fechar a validação, a suíte integrada passou com 68 testes. A bancada validou 369 medições no SQLite, incluindo os 45 cenários amostrais de junção e as 52 variantes amostrais de seleção. O [relatório técnico](relatorio_tecnico.md) resume os custos, incluindo a divergência entre a estimativa de BNLJ e a leitura secundária por RIDs. O pacote de evidências preserva as linhas de cada repetição, os contadores de carga e manutenção e as identidades dos módulos usados na integração.
+
+### Revisão durante a execução da matriz
+
+O teste MRU falhou intermitentemente. O trecho original `self._timestamps[frame_id] = time.monotonic()` podia atribuir o mesmo valor a duas desfixações consecutivas. A sequência inteira da versão revisada registra a ordem de cada desfixação. A suíte integrada passou com 69 testes depois da alteração.
+
+O BNLJ comparava todos os campos comuns por meio de um gerador para cada par de tuplas. Agora ele compara primeiro o CPF e só verifica os demais campos quando há igualdade. O gerenciador de arquivos também reaproveita o caminho canônico dos arquivos já abertos. As duas mudanças visam reduzir o trabalho de CPU e do sistema de arquivos durante a execução. As leituras e gravações de blocos continuam contabilizadas pela bancada.
+
+Nas entradas secundárias, o cursor pode produzir grupos com poucas tuplas ao alternar os RIDs entre páginas. O BNLJ anterior decodificava a parte externa para cada grupo. A revisão reúne esses grupos em uma página WORK de 4.096 bytes e reaproveita a decodificação externa para todas as tuplas do bloco de trabalho. O lote externo continua limitado a 18 frames. As comparações continuam sendo de laço aninhado, e o cursor continua resolvendo todos os RIDs.

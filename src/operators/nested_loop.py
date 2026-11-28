@@ -4,7 +4,7 @@ from contextlib import ExitStack
 from dataclasses import dataclass
 from typing import Sequence
 
-from src.contracts import AccessPath, Located, Row, Schema
+from src.contracts import AccessPath, Row, Schema
 from src.operators.work import Workspace
 from src.records import codec, page
 
@@ -22,22 +22,43 @@ class JoinStats:
 
 def _join_block(
     frames: list[tuple[bytearray, int]],
-    inner_rows: Sequence[Located],
+    inner_rows: Sequence[Row],
     outer_schema: Schema,
     common: tuple[str, ...],
     detail_only: tuple[str, ...],
     master_is_outer: bool,
 ) -> Iterator[Row]:
+    key, *other_common = common
     for frame, slots in frames:
         for slot in range(slots):
             outer_row = codec.decode(outer_schema, page.read(frame, slot))
-            for located in inner_rows:
-                inner_row = located.row
-                if all(outer_row[name] is not None and outer_row[name] == inner_row[name]
-                       for name in common):
+            outer_key = outer_row[key]
+            if outer_key is None:
+                continue
+            for inner_row in inner_rows:
+                if outer_key == inner_row[key] and all(
+                    outer_row[name] is not None and outer_row[name] == inner_row[name]
+                    for name in other_common
+                ):
                     left, right = (outer_row, inner_row) if master_is_outer else (inner_row, outer_row)
                     yield {**left, **{name: right[name] for name in detail_only}}
 
+
+def _pack_inner_blocks(blocks, schema: Schema, frame: bytearray) -> Iterator[list[Row]]:
+    """Reunir grupos pequenos do cursor secundário em até uma página WORK."""
+    page.initialize(frame)
+    slots = 0
+    for group in blocks:
+        for item in group:
+            record = codec.encode(schema, item.row)
+            if len(record) > page.available(frame) and slots:
+                yield [codec.decode(schema, page.read(frame, slot)) for slot in range(slots)]
+                page.initialize(frame)
+                slots = 0
+            page.insert(frame, record)
+            slots += 1
+    if slots:
+        yield [codec.decode(schema, page.read(frame, slot)) for slot in range(slots)]
 
 def block_nested_loop(
     master: AccessPath,
@@ -94,5 +115,10 @@ def block_nested_loop(
                     stats.inner_scans += 1
                     stats.peak_outer_frames = max(stats.peak_outer_frames, len(frames))
                 with inner.scan() as inner_blocks:
-                    for inner_rows in inner_blocks:
+                    if inner_desc.access == "secondary":
+                        inner_frame = batch.enter_context(buffer.reserve_work_page())
+                        row_batches = _pack_inner_blocks(inner_blocks, inner_desc.schema, inner_frame)
+                    else:
+                        row_batches = ([item.row for item in block] for block in inner_blocks)
+                    for inner_rows in row_batches:
                         yield from _join_block(frames, inner_rows, outer_schema, common, detail_only, master_is_outer)
