@@ -82,6 +82,25 @@ python -B -m unittest discover -s tests -v
 
 A suíte completa passou com 32 testes. Em uma execução adicional com as mesmas 600 inserções sob LRU e MRU, cada política preservou 368 registros vivos e os 232 RIDs excluídos continuaram inválidos após reabertura e reorganização. A contagem final de pins foi zero nos dois casos.
 
+## Frente 6 — Banco de experimentos
+
+### Paulo César Vaz
+
+O commit `fbc53af` conserva a primeira geração do esquema, do executor e dos adaptadores físicos. A revisão manteve o gerador e a validação de multiconjuntos com SQLite. Acrescentou a CLI, a agregação por repetição, os gráficos e os testes do protocolo.
+
+### Revisão e evidência
+
+Com a semente 480, o BNLJ pequeno/pequeno sem índices teve a carga rejeitada por um motivo físico. O detalhe com 500 inscrições ocupava 26 blocos de 4 KiB e ultrapassava os 20 frames WORK. A revisão reduziu a entrada desse cenário a 300 inscrições, que ocuparam 16 blocos. O BNLJ passou a produzir 300 linhas verificadas pelo SQLite e a medir 21 transferências em cada uma das três repetições, tanto com LRU quanto com MRU.
+
+O primeiro teste da tupla Curso também revelou que a previsão manual omitia o bitmap de nulos. O deslocamento do VARCHAR era 9 bytes. A amostra documentada foi corrigida para corresponder ao codec e o teste agora fixa os 17 bytes completos.
+
+```powershell
+python -B -m src.benchmark --suite smoke --maintenance --output resultados/fumaca
+python -B -m src.benchmark --suite join --profile sample --policy LRU --output resultados/juncoes
+python -B -m unittest tests.test_benchmark -v
+```
+
+Na revisão usada para fechar a validação, a suíte integrada passou com 68 testes. A bancada validou 369 medições no SQLite, incluindo os 45 cenários amostrais de junção e as 52 variantes amostrais de seleção. O [relatório técnico](relatorio_tecnico.md) resume os custos, incluindo a divergência entre a estimativa de BNLJ e a leitura secundária por RIDs. O pacote de evidências preserva as linhas de cada repetição, os contadores de carga e manutenção e as identidades dos módulos usados na integração.
 ## Frente 4 - Seleções e block nested-loop
 
 ### Contrato para integração
