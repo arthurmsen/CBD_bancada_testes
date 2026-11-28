@@ -1,6 +1,7 @@
 """Adaptadores da bancada para carga, leitura física e manutenção."""
 from dataclasses import asdict, dataclass
 from math import ceil
+from pathlib import Path
 
 from src.bplus import tree
 from src.contracts import AccessPath, IndexSpec, Located, Mutation, RelationFile, RID, Row, Schema, StorageContext
@@ -61,7 +62,7 @@ def _statistics(table, kind, spec):
         physical = {}
     file = spec.file_id if spec else table.file_id
     blocks = table.context.files.get_header(file).total_blocks
-    return {**asdict(stats), **physical, "file": file, "total_blocks": blocks,
+    return {**asdict(stats), **physical, "file": Path(file).name, "total_blocks": blocks,
             "allocated_bytes": blocks * BLOCK_SIZE}
 
 
@@ -127,6 +128,7 @@ def maintain(relation: PhysicalRelation, context: StorageContext) -> None:
         return
     row, rid = located.row, located.rid
     entry = CatalogEntry(relation.schema, relation.file_id, relation.organization,
+                         primary.field if primary else None,
                          (relation.secondary,) if relation.secondary else ())
     if relation.organization == "heap":
         heap.delete(table, rid)

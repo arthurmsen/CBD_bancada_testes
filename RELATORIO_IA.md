@@ -35,3 +35,13 @@ A segunda parte do pedido ligou o planejamento ao código. Para cada frente, o g
 A Frente 1 precisava entregar a camada de registros sobre os gerentes de arquivos e de buffer já existentes. O prompt delimitou a implementação ao formato dos registros, às páginas com slots, ao catálogo e ao heap. Também pediu uma estimativa de duração e atualizações percentuais por ciclo para acompanhar a implementação e os testes.
 
 A IA usou o AGENTS.MD e o plano de implementação para definir o formato em disco e as operações do heap. A validação verificou a preservação dos RIDs após compactação, a reabertura do catálogo e do heap e os resultados das consultas por igualdade e por faixa em comparação com o SQLite. A suíte passou com 32 testes. Os testes da manutenção de índices usaram implementações simuladas de B+ e hash. A validação com os índices reais depende das Frentes 2 e 3. Os detalhes estão no [pós-mortem](POST_MORTEM.md).
+
+### Prompt de implementação da Frente 6
+
+> Sua meta é implementar a frente 6. Estime o tempo necessário para conclusão e a cada ciclo retorne a porcentagem de conclusão da meta. As outras frentes não são sua responsabilidade, utilize os arquivos .md do projeto como guia, especificamente AGENTS.MD.
+
+### Motivação e aplicação
+
+A Frente 6 precisava reproduzir as cargas acadêmicas, escolher caminhos físicos para os operadores e conferir as respostas completas com SQLite. O prompt delimitou a implementação à bancada e solicitou atualizações de progresso por ciclo. O commit `fbc53af` preserva a geração inicial para comparação com a revisão.
+
+Os primeiros experimentos mostraram que a cardinalidade proposta para o detalhe pequeno ocupava 26 blocos. A revisão separou a massa amostral de seleção da massa de junção pequena, manteve a classificação pela ocupação medida e voltou a executar a consulta. Os detalhes e o procedimento de reprodução constam do [pós-mortem](POST_MORTEM.md) e da [documentação da bancada](BANCADA_EXPERIMENTAL.md).

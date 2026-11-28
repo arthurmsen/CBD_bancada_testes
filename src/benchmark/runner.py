@@ -13,8 +13,7 @@ from src.benchmark.dataset import REFERENCE_COUNTS, SAMPLE_COUNTS, generate, uni
 from src.benchmark.scenarios import JoinCase, SelectionCase
 from src.buffer import BufferPoolManager, PageType
 from src.contracts import Bounds, Row, StorageContext
-from src.operators import nested_loop, partition_hash, selection, sort_merge
-from src.operators.work import Workspace
+from src.operators import nested_loop, partition_hash, selection, sort_merge, work
 
 
 Case = JoinCase | SelectionCase
@@ -46,10 +45,11 @@ def _counters(context):
 
 
 def _ranges(case: SelectionCase, rows: list[Row]):
-    if case.comparison not in ("<", "<=", ">", ">=") or not 0 < case.target_fraction <= 1:
+    fraction = case.target_fraction
+    if case.comparison not in ("<", "<=", ">", ">=") or fraction is None or not 0 < fraction <= 1:
         raise ValueError("comparador ou seletividade inválida")
     ordered = sorted(row["nota"] for row in rows)
-    count = max(1, round(len(ordered) * case.target_fraction))
+    count = max(1, round(len(ordered) * fraction))
     if case.comparison in ("<", "<="):
         limit = ordered[count - 1] + (case.comparison == "<")
         return limit, Bounds(high=limit, include_high=case.comparison == "<=")
@@ -62,9 +62,13 @@ def _prepare(case, context, oracle, seed, profile, maintenance):
     if isinstance(case, JoinCase):
         if case.master_size not in ("small", "large") or case.detail_size not in ("small", "large"):
             raise ValueError("classe de tamanho desconhecida")
+        small = {"Aluno": 100, "Inscricao_Aluno_Turma": 300}
+        scaled_large = {"Aluno": 650, "Inscricao_Aluno_Turma": 1_000}
         for relation, size in (("Aluno", case.master_size), ("Inscricao_Aluno_Turma", case.detail_size)):
             if size == "small":
-                counts[relation] = SAMPLE_COUNTS[relation]
+                counts[relation] = small[relation]
+            elif profile == "sample":
+                counts[relation] = scaled_large[relation]
         counts["Detalhes_do_Aluno"] = counts["Aluno"]
     elif profile == "sample":
         counts = dict(SAMPLE_COUNTS)
@@ -97,7 +101,9 @@ def _prepare(case, context, oracle, seed, profile, maintenance):
         rows = data[name]
         field = "inscricao_id" if equal else "nota"
         organization = case.organization or ("bplus" if case.access == "primary" else "heap")
-        if organization not in ("heap", "hash", "bplus") or (case.access == "primary") == (organization == "heap") and case.access != "secondary":
+        allowed = {"scan": ("heap",), "primary": ("hash", "bplus"),
+                   "secondary": ("heap", "bplus", "hash")}
+        if organization not in allowed.get(case.access, ()):
             raise ValueError("organização incompatível com o acesso")
         if equal and case.access == "secondary" and organization != "heap":
             raise ValueError("o hash secundário UNIQUE requer heap")
@@ -141,15 +147,20 @@ def _operator(prepared, paths, context):
     if isinstance(case, SelectionCase):
         operation = selection.equal if case.predicate == "equal" else selection.between
         return operation(paths[0], prepared.predicate), stats
-    work = Workspace(context, _WORK_FRAMES)
+    workspace = work.Workspace(context, _WORK_FRAMES)
     if case.algorithm == "block_nested_loop":
         if hasattr(nested_loop, "JoinStats"):
             actual = nested_loop.JoinStats()
             stats["bnlj"] = actual
-            return nested_loop.block_nested_loop(*paths, _JOIN_FIELD, work, stats=actual), stats
-        return nested_loop.block_nested_loop(*paths, _JOIN_FIELD, work), stats
+            return nested_loop.block_nested_loop(*paths, _JOIN_FIELD, workspace, stats=actual), stats
+        return nested_loop.block_nested_loop(*paths, _JOIN_FIELD, workspace), stats
     operators = {"sort_merge": sort_merge.sort_merge, "partition_hash": partition_hash.partition_hash}
-    return operators[case.algorithm](*paths, _JOIN_FIELD, work), stats
+    operation = operators[case.algorithm]
+    if hasattr(work, "ExternalJoinStats"):
+        actual = work.ExternalJoinStats()
+        stats["external_join"] = actual
+        return operation(*paths, _JOIN_FIELD, workspace, stats=actual), stats
+    return operation(*paths, _JOIN_FIELD, workspace), stats
 
 
 def _estimate(prepared, count):
@@ -206,11 +217,14 @@ def _run(prepared, load_context, oracle, seed, repetition, cache, profile):
     counters = _counters(context)
     if counters["pinned_count_current"] != before_pins:
         raise AssertionError("a operação deixou páginas fixadas")
+    external = observations.get("external_join")
+    if external is not None and external.peak_work_frames > _WORK_FRAMES:
+        raise AssertionError("a junção excedeu a cota de frames WORK")
     reference.compare(oracle, prepared.sql, prepared.parameters, result)
     count = len(result)
     estimate, model = _estimate(prepared, count)
     case = prepared.case
-    case_name = json.dumps(asdict(case), sort_keys=True)
+    case_name = json.dumps(asdict(case), sort_keys=True, separators=(",", ":"))
     paths_used = [
         {"relation": desc.schema.relation, "access": desc.access, "organization": desc.organization,
          "ordered": desc.ordered, "field": desc.field, "path_blocks": desc.data_blocks,
