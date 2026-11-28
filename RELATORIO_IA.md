@@ -2,6 +2,14 @@
 
 ## Paulo César Vaz
 
+### Prompt de implementação da Frente 5
+
+> Sua meta é implementar a frente 5. Estime o tempo necessário para conclusão e a cada ciclo retorne a porcentagem de conclusão da meta. As outras frentes não são sua responsabilidade, utilize os arquivos .md do projeto como guia, especificamente AGENTS.MD.
+
+### Motivação e aplicação
+
+A Frente 5 implementou sort-merge e partition-hash com os caminhos de acesso do grupo e páginas temporárias no buffer WORK. A revisão comparou o multiconjunto do natural join com o SQLite, mediu o pico de frames e reproduziu uma falha de realocação quando o buffer ficava cheio. O [pós-mortem](POST_MORTEM.md#frente-5--sort-merge-e-partition-hash) registra a correção e o contrato de métricas para a bancada.
+
 ### Prompt de planejamento
 
 > Vamos fazer um plano de implementação que seja independente, para que várias pessoas possam trabalhar na implementação ao mesmo tempo. Primeiramente, vamos mapear as nossas possibilidades. Ainda precisamos cumprir os requisitos de avaliação do PDF

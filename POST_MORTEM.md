@@ -1,5 +1,36 @@
 # Pós-mortem da Avaliação 2
 
+## Frente 5 — Sort-merge e partition-hash
+
+### Contrato para integração
+
+| Operação | Interface |
+| --- | --- |
+| Sort-merge | `sort_merge(master, detail, campo, Workspace(context), stats=stats)` usa a ordem anunciada pelo caminho quando ela coincide com o campo da junção. |
+| Partition-hash | `partition_hash(master, detail, campo, Workspace(context), stats=stats)` usa 19 partições com a configuração de referência e escolhe o lado de construção por blocos físicos de cada partição. |
+| Consumo do resultado | Os dois operadores devolvem um iterador. As colunas do mestre vêm primeiro. As colunas comuns aparecem uma vez e integram o predicado de natural join. Feche o iterador explicitamente em caso de consumo parcial. |
+| Medição | Passe uma instância de `ExternalJoinStats` de `src.operators.work`. Após consumir ou fechar o operador, `dataclasses.asdict(stats)` inclui os contadores por fase, os blocos físicos de entrada e o pico de frames fixados em WORK. |
+
+### Formato e orçamento
+
+- Os temporários usam um descritor de arquivo do tipo WORK e páginas de slots de 4 KiB com o codec da Frente 1. O FileManager contabiliza a inicialização e os acessos ao descritor. O BufferPoolManager lê e grava o conteúdo das páginas. Ao finalizar uma run ou partição, as páginas sujas são materializadas. O fechamento invalida as páginas residentes antes de apagar o arquivo.
+- No sort-merge, uma run usa até 19 frames para ordenar dados em páginas e um frame para gravar. O merge intermediário lê até 19 runs e usa um frame de saída. A junção lê uma página de cada fluxo ordenado por vez. Se houver várias ocorrências da mesma chave no mestre, o grupo é paginado e relido para preservar a multiplicidade.
+- No partition-hash, a primeira fase usa até um frame de saída por partição. A segunda usa um frame de sondagem e divide os demais entre páginas de dados da menor partição e a tabela hash. As cabeças e os nós da tabela ocupam frames WORK. Se as páginas e o índice ultrapassarem o orçamento, novos lotes retomam a posição física exata e voltam a percorrer a partição maior. Esse caminho funciona mesmo quando todas as linhas têm a mesma chave.
+- `initial_runs` e `merge_passes` seguem a ordem mestre e detalhe. A contagem de passes exclui a geração inicial e registra a maior profundidade de merge de cada lado. `probe_blocks` inclui as releituras lógicas da partição sondada. `phases` registra blocos de dados alocados e transferências físicas dos temporários, incluindo descritores, nas fases `run_generation`, `merge_runs`, `join`, `partition` e `probe`, conforme aplicável. Os contadores globais dos gerentes incluem também as relações de entrada.
+- A estimativa de três transferências por bloco do plano descreve o caso de referência. A ordenação reaproveitada, os passes adicionais e os lotes de uma partição grande alteram o número de passagens. O cache, a alocação física e o descritor podem alterar o custo físico observado em relação ao modelo.
+
+### Revisão e evidência
+
+O código bruto foi preservado em `tmp/frente5_codigo_bruto.patch` na pasta da disciplina. Com o único frame WORK fixado, o teste `test_temporary_can_retry_block_allocation_after_buffer_exhaustion` provocou uma falha na fixação do bloco recém-alocado. Na primeira versão, a tentativa seguinte usava o bloco 2 e deixava o bloco 1 sem uma página válida. A revisão devolve o bloco à lista livre do FileManager quando o pin falha. O mesmo teste usa novamente o bloco 1 e lê a tupla com zero pins ao fechar.
+
+Os testes comparam os dois operadores com SQLite, incluindo passes adicionais de merge, reutilização de ordem, partições vazias, concentração de chaves, troca do lado de construção e retomada no interior de uma página. As execuções com heap físico usam LRU e MRU. A verificação inclui o limite de 20 frames, o fechamento após interrupção e a correspondência entre os totais globais e o I/O dos temporários quando as entradas vêm de leitores em memória.
+
+A suíte da branch passou com 40 testes. Na bancada amostral com semente 5, os dois operadores retornaram 300 linhas validadas pelo SQLite com varredura de heap nos dois lados. O sort-merge atingiu 17 frames WORK e o partition-hash atingiu 19. Os testes amostrais com B+ também retornaram 300 linhas por operação. Com primária no mestre e secundária no detalhe, o sort-merge aproveitou as duas ordens e dispensou temporários. O partition-hash usou 19 frames com caminhos secundários nos dois lados.
+
+```powershell
+python -B -m unittest discover -s tests -v
+```
+
 ## Frente 1 — Registros, catálogo e heap
 
 ### Prompt de implementação

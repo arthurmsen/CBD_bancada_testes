@@ -433,3 +433,15 @@ class BufferPoolManager:
         """Verifica se uma determinada página física já se encontra carregada em memória."""
         file_id = self._normalize_file_id(file_id_or_path)
         return (file_id, block_id) in self._page_table
+
+    def discard_work_file(self, file_id_or_path: Union[str, Path]) -> None:
+        """Remove páginas de um temporário antes que o arquivo seja apagado."""
+        file_id = self._normalize_file_id(file_id_or_path)
+        frames = [self.frames[fid] for fid in self._partitions[PageType.WORK]
+                  if self.frames[fid].file_id == file_id]
+        if any(frame.is_pinned for frame in frames):
+            raise RuntimeError(f"arquivo WORK ainda tem páginas fixadas: {file_id}")
+        for frame in frames:
+            del self._page_table[(file_id, frame.block_id)]
+            self._replacers[PageType.WORK].remove(frame.frame_id)
+            frame.reset()
