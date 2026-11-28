@@ -5,14 +5,14 @@ from src.contracts import AccessPath, Bounds, Row, Scalar
 
 
 def equal(path: AccessPath, key: Scalar) -> Iterator[Row]:
-    """Projetar tuplas do cursor de igualdade, preservando o fechamento do cursor."""
+    """Projeta o cursor de igualdade do caminho escolhido pelo executor."""
     with path.equal(key) as cursor:
         for located in cursor:
             yield located.row
 
 
 def between(path: AccessPath, bounds: Bounds) -> Iterator[Row]:
-    """Consumir a faixa do caminho escolhido e entregar os registros à bancada."""
+    """Projeta o cursor de faixa usando os limites recebidos do executor."""
     with path.between(bounds) as cursor:
         for located in cursor:
             yield located.row
