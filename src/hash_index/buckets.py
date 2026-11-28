@@ -3,17 +3,19 @@ from collections.abc import Iterator
 from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from math import isnan
+from pathlib import Path
 from struct import Struct
 
 from src.buffer import PageType, PRIORITY_INDEX_INTERNAL, PRIORITY_INDEX_LEAF
 from src.contracts import (
-    AccessPath, Bounds, Descriptor, Field, IndexSpec, Located, RID, RelationFile, Row, Scalar,
+    AccessPath, Bounds, Descriptor, IndexSpec, Located, RID, RelationFile, Row, Scalar, Schema,
 )
 from src.records import codec, heap, page
 from src.storage.constants import BLOCK_SIZE, FILE_TYPE_HASH, FILE_TYPE_HEAP, NO_BLOCK
 
 _MASK32 = 0xFFFFFFFF
-_BUCKET = 3
+_PRIMARY_BUCKET = 3
+_SECONDARY_BUCKET = 4
 _DIRECTORY = Struct("<4s4I")  # assinatura, número de baldes, semente, campo, flags
 _BLOCK_ID = Struct("<I")
 _REFERENCE = Struct("<II")
@@ -46,26 +48,6 @@ def murmur32(key_bytes: bytes, seed: int) -> int:
     value ^= value >> 13
     value = (value * 0xC2B2AE35) & _MASK32
     return value ^ (value >> 16)
-
-
-def _key_bytes(field: Field, key: Scalar | None) -> bytes:
-    # Mantém a equivalência lógica do codec para CHAR e zero com sinal.
-    if key is None and field.nullable:
-        return b"\x00"
-    key_schema = _key_schema(field)
-    encoded = codec.encode(key_schema, {field.name: key})
-    if field.kind == "FLOAT":
-        if isnan(key):
-            raise ValueError("NaN não é uma chave hash válida")
-        if key == 0:
-            return codec.encode(key_schema, {field.name: 0.0})
-    return encoded
-
-
-def _key_schema(field: Field):
-    from src.contracts import Schema
-
-    return Schema("", (field,), field.name)
 
 
 def _directory_blocks(buckets: int) -> int:
@@ -102,7 +84,7 @@ class _HashFile:
         self.spec = spec
         self.files = table.context.files
         self.buffer = table.context.buffer
-        self.file_id = str(self.files.base_directory / spec.file_id)
+        self.file_id = str((self.files.base_directory / spec.file_id).resolve())
         index_header = self.files.get_header(self.file_id)
         if index_header.file_type != FILE_TYPE_HASH:
             raise ValueError("arquivo incompatível com hash")
@@ -110,7 +92,7 @@ class _HashFile:
         if spec.secondary:
             if not spec.unique or table_header.file_type != FILE_TYPE_HEAP:
                 raise ValueError("hash secundário exige índice UNIQUE sobre heap")
-        elif index_header is not table_header:
+        elif Path(self.file_id) != (self.files.base_directory / table.file_id).resolve():
             raise ValueError("hash primário deve usar o arquivo da relação")
 
         for number, field in enumerate(table.schema.fields):
@@ -118,6 +100,7 @@ class _HashFile:
                 if field.repeated:
                     raise ValueError("hash exige um campo escalar")
                 self.field = field
+                self.key_schema = Schema("", (field,), field.name)
                 self.field_number = number
                 break
         else:
@@ -151,7 +134,7 @@ class _HashFile:
             raise ValueError("diretório hash incompatível com o descritor ou com o índice")
         return count, seed
 
-    def heads(self, first: int, stop: int, count: int) -> Iterator[int]:
+    def heads(self, first: int, stop: int) -> Iterator[int]:
         """Lê cada página do diretório uma vez por trecho percorrido."""
         while first < stop:
             directory, slot = divmod(first, _DIRECTORY_CAPACITY)
@@ -164,14 +147,12 @@ class _HashFile:
                 ]
             if any(head != expected + offset for offset, head in enumerate(heads)):
                 raise ValueError("ponteiro do diretório hash inválido")
-            if expected + size > self.header.first_data_blk + count:
-                raise ValueError("posição fora do diretório hash")
             yield from heads
             first += size
 
     def head_for(self, encoded: bytes, count: int, seed: int) -> int:
         bucket = murmur32(encoded, seed) % count
-        return next(self.heads(bucket, bucket + 1, count))
+        return next(self.heads(bucket, bucket + 1))
 
     def chain(self, head: int, count: int, *, toss: bool = False):
         first_overflow = self.header.first_data_blk + count
@@ -187,12 +168,7 @@ class _HashFile:
             block = next_block
 
     def entries(self, block: int, data: bytearray, slots: int):
-        for slot in range(slots):
-            try:
-                record = page.read(data, slot)
-            except KeyError:
-                continue
-            entry_rid = RID(block, slot)
+        for entry_rid, record in _records(block, data, slots):
             if self.spec.secondary:
                 if len(record) <= _REFERENCE.size:
                     raise ValueError("referência hash truncada")
@@ -200,23 +176,42 @@ class _HashFile:
                 yield entry_rid, record[_REFERENCE.size:], target
             else:
                 row = codec.decode(self.table.schema, record)
-                yield entry_rid, _key_bytes(self.field, row[self.field.name]), row
+                yield entry_rid, self.key(row[self.field.name]), row
 
     def key(self, key: Scalar | None) -> bytes:
         if key is None and (self.spec.unique or not self.field.nullable):
             raise ValueError("chave nula incompatível com o índice")
-        return _key_bytes(self.field, key)
+        if self.field.kind == "FLOAT" and type(key) in (int, float):
+            if isnan(key):
+                raise ValueError("NaN não é uma chave hash válida")
+            if key == 0:
+                key = 0.0
+        return codec.encode(self.key_schema, {self.field.name: key})
+
+
+def _records(block: int, data: bytearray, slots: int) -> Iterator[tuple[RID, bytes]]:
+    for slot in range(slots):
+        try:
+            record = page.read(data, slot)
+        except KeyError:
+            continue
+        yield RID(block, slot), record
+
+
+def _bucket_guard(table: RelationFile, file_id: str, block: int, secondary: bool, *, toss=False):
+    page_type = PageType.INDEX if secondary else PageType.DATA
+    priority = PRIORITY_INDEX_LEAF if secondary else None
+    return table.context.buffer.pin_guard(
+        file_id, block, page_type, toss_immediate=toss, priority=priority,
+    )
 
 
 @contextmanager
-def _pin_bucket(table, file_id, block, *, toss=False, secondary=False):
-    page_type = PageType.INDEX if secondary else PageType.DATA
-    priority = PRIORITY_INDEX_LEAF if secondary else None
-    with table.context.buffer.pin_guard(
-        file_id, block, page_type, toss_immediate=toss, priority=priority,
-    ) as guard:
+def _pin_bucket(table: RelationFile, file_id: str, block: int, *, toss=False, secondary=False):
+    kind = _SECONDARY_BUCKET if secondary else _PRIMARY_BUCKET
+    with _bucket_guard(table, file_id, block, secondary, toss=toss) as guard:
         info = page.header(guard.data)
-        if info[0] != _BUCKET or info[5] != NO_BLOCK:
+        if info[0] != kind or info[5] != NO_BLOCK:
             raise ValueError("página incompatível com balde hash")
         yield guard, info
 
@@ -260,10 +255,10 @@ def create(table: RelationFile, spec: IndexSpec, buckets: int, seed: int = DEFAU
 
 
 def _initialize_bucket(file: _HashFile, block: int, record: bytes | None = None) -> int | None:
-    page_type = PageType.INDEX if file.spec.secondary else PageType.DATA
-    priority = PRIORITY_INDEX_LEAF if file.spec.secondary else None
-    with file.buffer.pin_guard(file.file_id, block, page_type, priority=priority) as guard:
-        page.initialize(guard.data, _BUCKET)
+    secondary = file.spec.secondary
+    kind = _SECONDARY_BUCKET if secondary else _PRIMARY_BUCKET
+    with _bucket_guard(file.table, file.file_id, block, secondary) as guard:
+        page.initialize(guard.data, kind)
         slot = None if record is None else page.insert(guard.data, record)
         guard.set_dirty()
         return slot
@@ -310,7 +305,13 @@ def insert(table: RelationFile, spec: IndexSpec, key: Scalar | None, value: Row 
             guard.set_dirty()
         return _finish_insert(file, candidate, slot)
 
-    overflow = file.files.allocate_block(file.file_id)
+    # O descritor publica last_data_blk após o enlace da cauda.
+    # Uma falha durante a inicialização deixa o último bloco reservado para uso na próxima tentativa.
+    overflow = file.header.last_data_blk + 1
+    if overflow == file.header.total_blocks:
+        allocated = file.files.allocate_block(file.file_id)
+        if allocated != overflow:
+            raise ValueError("a alocação de overflow deve estender o arquivo hash")
     slot = _initialize_bucket(file, overflow, record)
     with file.pin_bucket(tail) as (guard, info):
         page.HEADER.pack_into(guard.data, 0, *info[:4], overflow, info[5])
@@ -376,12 +377,12 @@ class _HashPath:
         )
 
     def _scan(self) -> Iterator[list[Located]]:
-        for head in self.file.heads(0, self.count, self.count):
+        for head in self.file.heads(0, self.count):
             with closing(self.file.chain(head, self.count, toss=True)) as chain:
                 for block, guard, info in chain:
                     yield [
-                        Located(rid, row)
-                        for rid, _, row in self.file.entries(block, guard.data, info[1])
+                        Located(rid, codec.decode(self.file.table.schema, record))
+                        for rid, record in _records(block, guard.data, info[1])
                     ]
 
     @contextmanager
@@ -430,20 +431,19 @@ class _HashPath:
                     value = located.row[self.file.spec.field]
                     if value is None:
                         continue
-                    if bounds.low is not None and (
-                        value < bounds.low or (value == bounds.low and not bounds.include_low)
-                    ):
-                        continue
-                    if bounds.high is not None and (
-                        value > bounds.high or (value == bounds.high and not bounds.include_high)
-                    ):
-                        continue
-                    yield located
+                    lower = bounds.low is None or value > bounds.low or (
+                        bounds.include_low and value == bounds.low
+                    )
+                    upper = bounds.high is None or value < bounds.high or (
+                        bounds.include_high and value == bounds.high
+                    )
+                    if lower and upper:
+                        yield located
 
-    @contextmanager
     def between(self, bounds: Bounds):
-        with closing(self._between(bounds)) as rows:
-            yield rows
+        if self.heap_scan is not None:
+            return self.heap_scan.between(bounds)
+        return closing(self._between(bounds))
 
 
 def open_path(table: RelationFile, spec: IndexSpec) -> AccessPath:
@@ -458,7 +458,7 @@ def stats(table: RelationFile, spec: IndexSpec) -> HashStats:
     file = _HashFile(table, spec)
     count, seed = file.configuration()
     overflow = max_overflow = used = 0
-    for head in file.heads(0, count, count):
+    for head in file.heads(0, count):
         chain_length = 0
         with closing(file.chain(head, count, toss=True)) as chain:
             for _, _, info in chain:
