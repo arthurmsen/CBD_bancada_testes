@@ -43,3 +43,18 @@ A IA usou o AGENTS.MD e o plano de implementação para definir o formato em dis
 ### Motivação e aplicação
 
 O prompt delimitou a entrega às seleções e à junção por blocos. A seleção consome o cursor escolhido pelo executor. A junção usa o tamanho físico informado pelos caminhos para escolher a relação externa e reserva frames WORK para o lote. Os testes com heap e SQLite verificam a fronteira de 18 para 19 blocos, as duas ordens de entrada e as faixas de 1% e 50%. O [pós-mortem](POST_MORTEM.md) registra a interface e os resultados.
+
+### Prompt de implementação da Frente 3
+
+> Sua meta é implementar a frente 3. Estime o tempo necessário para conclusão e a cada ciclo retorne a porcentagem de conclusão da meta. As outras frentes não são sua responsabilidade, utilize os arquivos .md do projeto como guia, especificamente AGENTS.MD.
+
+### Motivação e aplicação
+
+A Frente 3 precisava entregar o hash externo sobre os gerentes de arquivo e de buffer existentes. O prompt delimitou o trabalho às organizações primárias UNIQUE e NOT UNIQUE e ao índice secundário UNIQUE sobre heap. A validação usou colisões controladas, reabertura com buffer novo, integração com a manutenção de índices e conferência de resultados com SQLite. O [pós-mortem](POST_MORTEM.md) registra o formato, a revisão do tratamento de overflow e os resultados dos testes.
+### Prompt de implementação da Frente 2
+
+> Sua meta é implementar a frente 2. Estime o tempo necessário para conclusão e a cada ciclo retorne a porcentagem de conclusão da meta. As outras frentes não são sua responsabilidade, utilize os arquivos .md do projeto como guia, especificamente AGENTS.MD.
+
+### Motivação e aplicação
+
+A Frente 2 precisava construir a B+ primária e secundária sobre a infraestrutura existente. O prompt orientou a implementação do armazenamento, da manutenção e dos cursores, com atualizações por ciclo e testes dos contratos com a camada de registros. A validação usou o heap e a B+ primária reais e exercitou o ponto de integração com o hash por meio do contrato de busca por RID. O [pós-mortem](POST_MORTEM.md#frente-2--árvore-b-primária-e-secundária) registra o formato físico e a correção identificada no teste de estresse do buffer.
