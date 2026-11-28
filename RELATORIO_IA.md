@@ -35,3 +35,12 @@ A segunda parte do pedido ligou o planejamento ao código. Para cada frente, o g
 A Frente 1 precisava entregar a camada de registros sobre os gerentes de arquivos e de buffer já existentes. O prompt delimitou a implementação ao formato dos registros, às páginas com slots, ao catálogo e ao heap. Também pediu uma estimativa de duração e atualizações percentuais por ciclo para acompanhar a implementação e os testes.
 
 A IA usou o AGENTS.MD e o plano de implementação para definir o formato em disco e as operações do heap. A validação verificou a preservação dos RIDs após compactação, a reabertura do catálogo e do heap e os resultados das consultas por igualdade e por faixa em comparação com o SQLite. A suíte passou com 32 testes. Os testes da manutenção de índices usaram implementações simuladas de B+ e hash. A validação com os índices reais depende das Frentes 2 e 3. Os detalhes estão no [pós-mortem](POST_MORTEM.md).
+
+
+### Prompt de implementação da Frente 2
+
+> Sua meta é implementar a frente 2. Estime o tempo necessário para conclusão e a cada ciclo retorne a porcentagem de conclusão da meta. As outras frentes não são sua responsabilidade, utilize os arquivos .md do projeto como guia, especificamente AGENTS.MD.
+
+### Motivação e aplicação
+
+A Frente 2 precisava construir a B+ primária e secundária sobre a infraestrutura existente. O prompt orientou a implementação do armazenamento, da manutenção e dos cursores, com atualizações por ciclo e testes dos contratos com a camada de registros. A validação usou o heap e a B+ primária reais e exercitou o ponto de integração com o hash por meio do contrato de busca por RID. O [pós-mortem](POST_MORTEM.md#frente-2--árvore-b-primária-e-secundária) registra o formato físico e a correção identificada no teste de estresse do buffer.
