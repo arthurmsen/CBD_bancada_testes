@@ -25,3 +25,13 @@ O mapa de trabalho já definia seis frentes. Faltava traduzir essa divisão em a
 Um exemplo é a seleção por igualdade. A equipe de armazenamento ficou com a tarefa de localizar os registros e disponibilizá-los por um cursor. A equipe de seleções pôde implementar o consumo desse cursor e testar seu fechamento com um leitor de exemplo, antes de integrar o heap, a B+ ou o hash. Esse acordo ficou expresso no [contrato compartilhado](src/contracts.py) e no [módulo de seleção](src/operators/selection.py).
 
 A segunda parte do pedido ligou o planejamento ao código. Para cada frente, o grupo passou a poder consultar o arquivo de implementação, o papel de cada função e o teste correspondente. As operações ainda pendentes ficaram identificadas no código. Assim, quem assume uma tarefa consegue distinguir uma interface já disponível de um algoritmo que ainda precisa desenvolver. As referências estão no [guia das frentes](AGENTS.MD) e no [mapa de trabalho paralelo](MAPA_TRABALHO_PARALELO.md).
+
+### Prompt de implementação da Frente 1
+
+> Sua meta é implementar a frente 1. Estime o tempo necessário para conclusão e a cada ciclo retorne a porcentagem de conclusão da meta. As outras frentes não são sua responsabilidade, utilize os arquivos .md do projeto como guia, especificamente AGENTS.MD.
+
+### Motivação e aplicação
+
+A Frente 1 precisava entregar a camada de registros sobre os gerentes de arquivos e de buffer já existentes. O prompt delimitou a implementação ao formato dos registros, às páginas com slots, ao catálogo e ao heap. Também pediu uma estimativa de duração e atualizações percentuais por ciclo para acompanhar a implementação e os testes.
+
+A IA usou o AGENTS.MD e o plano de implementação para definir o formato em disco e as operações do heap. A validação verificou a preservação dos RIDs após compactação, a reabertura do catálogo e do heap e os resultados das consultas por igualdade e por faixa em comparação com o SQLite. A suíte passou com 32 testes. Os testes da manutenção de índices usaram implementações simuladas de B+ e hash. A validação com os índices reais depende das Frentes 2 e 3. Os detalhes estão no [pós-mortem](POST_MORTEM.md).
