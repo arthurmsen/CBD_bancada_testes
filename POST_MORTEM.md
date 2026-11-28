@@ -50,3 +50,23 @@ python -B -m unittest discover -s tests -v
 ```
 
 A suíte completa passou com 32 testes. Em uma execução adicional com as mesmas 600 inserções sob LRU e MRU, cada política preservou 368 registros vivos e os 232 RIDs excluídos continuaram inválidos após reabertura e reorganização. A contagem final de pins foi zero nos dois casos.
+
+## Frente 4 - Seleções e block nested-loop
+
+### Contrato para integração
+
+- `selection.equal(path, key)` e `selection.between(path, bounds)` entregam linhas do cursor fornecido pelo caminho. O chamador escolhe o caminho e fecha o gerador caso interrompa a leitura. Os índices que resolvem referências secundárias fazem essa resolução no próprio cursor.
+- `block_nested_loop(master, detail, key, work, stats=stats)` recebe caminhos com `scan()` reiniciável. Cada lote de `scan()` representa um bloco de dados e deve caber em uma página com o codec da relação. Preencha `stats` com uma instância de `JoinStats` para coletar o nome e o tamanho da externa, o tamanho da interna, o número de varreduras internas e o pico de frames externos.
+- A menor relação em blocos de dados é a externa. Em empate, escolhe-se a mestra. A projeção mantém a ordem da mestra seguida pelos campos exclusivos do detalhe. O predicado compara os atributos comuns e ignora pares com nulo em qualquer um deles.
+- Os lotes ocupam até `min(work.frames, buffer.work_capacity, 20) - 2` frames WORK reais de 4 KiB. O cursor lê um bloco interno por vez na partição do caminho de acesso. O resultado é transmitido uma linha por vez. A reserva WORK em memória participa da cota e da contagem de pins, sem gerar leituras de um arquivo temporário.
+
+### Revisão e evidência
+
+A revisão acrescentou um teste com quatro frames de trabalho, dois atributos comuns e uma página externa vazia. O teste verificou que as páginas vazias também entram no orçamento, que a interna é reaberta para o segundo lote e que as duas varreduras são encerradas. A interrupção da junção e a falha de leitura simulada liberam ambos os cursores e os frames WORK.
+
+| Blocos externos | Blocos internos | Varreduras internas | Solicitações DATA | Pico de frames WORK externos |
+| --- | --- | --- | --- | --- |
+| 18 | 21 | 1 | 39 | 18 |
+| 19 | 21 | 2 | 61 | 18 |
+
+Os testes usam heaps reais nos dois papéis e comparam a multiplicidade da saída com `NATURAL JOIN` no SQLite, incluindo FKs duplicadas, nulas e sem correspondência. A seleção verifica resultados e seletividade efetiva de 1% e 50% no heap, com os quatro operadores de faixa. A validação dos caminhos com B+ e hash reais depende da integração das Frentes 2 e 3. A matriz de medições e a avaliação de prefetch ficam para a bancada integrada.
