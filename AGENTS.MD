@@ -1,6 +1,17 @@
 # Planejamento das frentes da Avaliação 2
 
-Este documento orienta o desenvolvimento paralelo a partir da infraestrutura do Arthur. O enunciado v2 define os requisitos acadêmicos. O [plano de implementação](PLANO_IMPLEMENTACAO.md) especifica o desenho físico. O [mapa de trabalho paralelo](MAPA_TRABALHO_PARALELO.md) registra a divisão das frentes. Os arquivos indicados abaixo formam o esqueleto de trabalho. Cada função tem uma assinatura e uma descrição. Os pontos que levantam `NotImplementedError` marcam a implementação pendente.
+Este documento orienta o desenvolvimento paralelo a partir da infraestrutura do Arthur. O enunciado v2 define os requisitos acadêmicos. O [plano de implementação](PLANO_IMPLEMENTACAO.md) especifica o desenho físico. O [mapa de trabalho paralelo](MAPA_TRABALHO_PARALELO.md) registra a divisão das frentes. Os arquivos indicados abaixo identificam as implementações integradas e seus contratos. O estado da validação e da entrega está no início deste guia.
+
+## Estado da integração e próximos passos
+
+- [x] As seis frentes estão reunidas na pasta principal. O código da base validada corresponde ao conteúdo sincronizado da `main` remota em `0d67de1`.
+- [x] A suíte integrada passou com 68 testes.
+- [x] A bancada validou 42 medições contra SQLite no perfil amostral, com zero falhas. Foram 30 medições de cinco cenários básicos com manutenção em LRU e MRU, nove dos três joins com índices secundários nos dois lados e três da faixa de 1% via B+ secundária sobre hash com manutenção.
+- [x] Os registros de revisão e o log de prompts foram reorganizados nas seções das seis frentes.
+- [ ] Executar a matriz completa e reproduzir os resultados para a versão final. A matriz amostral tem 52 variantes de seleção e 45 junções. Executar também o perfil de referência em lotes por tamanho e algoritmo para guardar resultados parciais. Conferir as classes de tamanho, seletividades efetivas, I/O e ocupação antes/depois da manutenção, contagem de frames e estabilidade das repetições.
+- [ ] Revisar a aderência ao §4.2 do enunciado. A resolução de RIDs da B+ secundária sobre hash foi verificada. Demonstrar a localidade física dos registros nas variantes B+ secundária clustering, inclusive sobre a organização hash, e documentar o alcance dessa garantia.
+- [ ] Consolidar os itens do §7.2. Fixar a revisão e os comandos de reprodução. Associar o CSV e os gráficos à revisão medida. Fechar o relatório técnico com custos estimados e medidos e recomendações por carga. Reunir os fragmentos de geração bruta e as comparações antes/depois para o relatório de IA e o pós-mortem.
+- [ ] Fechar a entrega do §7.3. Exportar os dois relatórios em PDF com nomes completos e DREs, preparar a folha de rosto avulsa e os slides. O integrante designado posta os produtos no AVA e os demais postam a folha de rosto.
 
 ## Base comum
 
@@ -46,6 +57,8 @@ As frentes podem iniciar com a mesma amostra pequena em memória para testar seu
 
 ## Frente 1 — Registros, catálogo e heap
 
+**Estado da frente.** Os testes integrados exercitam registros, páginas, catálogo, heap e manutenção.
+
 **Primeira tarefa.** Preparar uma página de referência e um teste de ida e volta que as equipes de índices possam executar antes do heap completo.
 
 **Entregas e requisitos.** Implementar codec com campos fixos, variáveis, multivalorados e bitmap de nulos conforme o plano. Implementar slotted page com cabeçalho de 16 bytes, registro inteiro dentro do bloco, tombstone e compactação sob demanda. Entregar catálogo de esquemas e índices, heap com diretório de espaço livre, abertura, inserção, leitura por RID, exclusão e varredura reiniciável. Desenvolver a camada de registros em `src/records/`.
@@ -76,9 +89,11 @@ Marcar exclusão com offset `0xFFFF` e reservar o slot. Compactar sob demanda qu
 |  | `open_scan` | Construir o caminho sem índice para seleção ou junção pelo campo indicado. |
 | [src/records/maintenance.py](src/records/maintenance.py) | `update_indexes` | Aplicar inclusão, exclusão e realocações de RID aos secundários da relação. |
 
-Os testes desta frente ficam em [tests/test_records.py](tests/test_records.py). Os critérios de aceite acima orientam os casos que ainda precisam ser escritos.
+Os testes desta frente ficam em [tests/test_records.py](tests/test_records.py). Os critérios acima orientam a revisão e a ampliação da cobertura.
 
 ## Frente 2 — Árvore B+ primária e secundária
+
+**Estado da frente.** Os testes da B+ passaram na suíte integrada. A bancada também resolveu os RIDs em heap e hash reais.
 
 **Primeira tarefa.** Com o contrato de página, construir um nó interno, uma folha e um caso que force divisão da raiz.
 
@@ -100,9 +115,11 @@ Os testes desta frente ficam em [tests/test_records.py](tests/test_records.py). 
 |  | `delete` | Remover a ocorrência indicada e comunicar realocações após fusão ou redistribuição. |
 |  | `fetch` | Resolver um RID da organização primária para leitura pelo índice secundário. |
 
-Os testes desta frente ficam em [tests/test_bplus.py](tests/test_bplus.py). Os critérios de aceite acima orientam os casos que ainda precisam ser escritos.
+Os testes desta frente ficam em [tests/test_bplus.py](tests/test_bplus.py). Os critérios acima orientam a revisão e a ampliação da cobertura.
 
 ## Frente 3 — Hash externo primário e secundário
+
+**Estado da frente.** Os testes do hash passaram na suíte integrada. A bancada executou igualdade no primário e faixa via B+ secundária sobre hash.
 
 **Primeira tarefa.** Validar MurmurHash3 de 32 bits com um vetor de referência e escolher chaves que colidam na configuração de teste.
 
@@ -125,9 +142,11 @@ Os testes desta frente ficam em [tests/test_bplus.py](tests/test_bplus.py). Os c
 |  | `delete` | Percorrer a cadeia e remover apenas a ocorrência identificada. |
 |  | `fetch` | Resolver um RID da organização primária para leitura pelo índice secundário. |
 
-Os testes desta frente ficam em [tests/test_hash_index.py](tests/test_hash_index.py). Os critérios de aceite acima orientam os casos que ainda precisam ser escritos.
+Os testes desta frente ficam em [tests/test_hash_index.py](tests/test_hash_index.py). Os critérios acima orientam a revisão e a ampliação da cobertura.
 
 ## Frente 4 — Seleções e block nested-loop
+
+**Estado da frente.** Seleções e block nested-loop foram conferidos contra SQLite. O BNLJ passou por varredura e por secundários nas duas entradas.
 
 **Primeira tarefa.** Usar um leitor de teste reiniciável para conferir predicados, multiplicidade e quantas vezes a entrada interna é percorrida.
 
@@ -147,9 +166,11 @@ Os testes desta frente ficam em [tests/test_hash_index.py](tests/test_hash_index
 |  | `between` | Consumir a faixa do caminho escolhido e entregar os registros à bancada. |
 | [src/operators/nested_loop.py](src/operators/nested_loop.py) | `block_nested_loop` | Juntar PK e FK em lotes de até B−2 páginas da menor relação física. |
 
-Os testes desta frente ficam em [tests/test_selection_nested.py](tests/test_selection_nested.py). Os critérios de aceite acima orientam os casos que ainda precisam ser escritos.
+Os testes desta frente ficam em [tests/test_selection_nested.py](tests/test_selection_nested.py). Os critérios acima orientam a revisão e a ampliação da cobertura.
 
 ## Frente 5 — Sort-merge e partition-hash
+
+**Estado da frente.** Sort-merge e partition-hash foram conferidos contra SQLite com secundários nas duas entradas.
 
 **Primeira tarefa.** Criar leitura e gravação de runs e partições sobre WORK. As implementações dos dois algoritmos podem avançar separadamente depois desse contrato.
 
@@ -171,9 +192,11 @@ Os testes desta frente ficam em [tests/test_selection_nested.py](tests/test_sele
 | [src/operators/sort_merge.py](src/operators/sort_merge.py) | `sort_merge` | Preparar runs externas quando necessário e mesclar por chave comum. |
 | [src/operators/partition_hash.py](src/operators/partition_hash.py) | `partition_hash` | Particionar as entradas e construir pela menor partição de cada par. |
 
-Os testes desta frente ficam em [tests/test_external_joins.py](tests/test_external_joins.py). Os critérios de aceite acima orientam os casos que ainda precisam ser escritos.
+Os testes desta frente ficam em [tests/test_external_joins.py](tests/test_external_joins.py). Os critérios acima orientam a revisão e a ampliação da cobertura.
 
 ## Frente 6 — Base universitária, experimentos e entrega
+
+**Estado da frente.** A CLI gerou medições, resumos e relatórios dos cenários integrados executados. A matriz de referência segue pendente.
 
 **Primeira tarefa.** Publicar esquema lógico, semente, massa pequena e consultas SQLite. Montar a matriz de cenários enquanto as equipes desenvolvem os operadores.
 
@@ -224,7 +247,7 @@ Explicar o efeito de cache quente, agrupamento, seeks, overflow, materializaçã
 | [src/benchmark/runner.py](src/benchmark/runner.py) | `measure` | Resolver caminhos físicos e medir uma execução validada, isolando carga e consulta. |
 |  | `export_csv` | Exportar as medições por repetição para a análise de custos do relatório. |
 
-Os testes desta frente ficam em [tests/test_benchmark.py](tests/test_benchmark.py). Os critérios de aceite acima orientam os casos que ainda precisam ser escritos.
+Os testes desta frente ficam em [tests/test_benchmark.py](tests/test_benchmark.py). Os critérios acima orientam a revisão e a ampliação da cobertura.
 
 ## Revisão e entregáveis do plano (§7)
 
