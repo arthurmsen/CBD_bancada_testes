@@ -37,6 +37,13 @@ A Frente 1 precisava entregar a camada de registros sobre os gerentes de arquivo
 A IA usou o AGENTS.MD e o plano de implementação para definir o formato em disco e as operações do heap. A validação verificou a preservação dos RIDs após compactação, a reabertura do catálogo e do heap e os resultados das consultas por igualdade e por faixa em comparação com o SQLite. A suíte passou com 32 testes. Os testes da manutenção de índices usaram implementações simuladas de B+ e hash. A validação com os índices reais depende das Frentes 2 e 3. Os detalhes estão no [pós-mortem](POST_MORTEM.md).
 
 
+### Prompt de implementação da Frente 3
+
+> Sua meta é implementar a frente 3. Estime o tempo necessário para conclusão e a cada ciclo retorne a porcentagem de conclusão da meta. As outras frentes não são sua responsabilidade, utilize os arquivos .md do projeto como guia, especificamente AGENTS.MD.
+
+### Motivação e aplicação
+
+A Frente 3 precisava entregar o hash externo sobre os gerentes de arquivo e de buffer existentes. O prompt delimitou o trabalho às organizações primárias UNIQUE e NOT UNIQUE e ao índice secundário UNIQUE sobre heap. A validação usou colisões controladas, reabertura com buffer novo, integração com a manutenção de índices e conferência de resultados com SQLite. O [pós-mortem](POST_MORTEM.md) registra o formato, a revisão do tratamento de overflow e os resultados dos testes.
 ### Prompt de implementação da Frente 2
 
 > Sua meta é implementar a frente 2. Estime o tempo necessário para conclusão e a cada ciclo retorne a porcentagem de conclusão da meta. As outras frentes não são sua responsabilidade, utilize os arquivos .md do projeto como guia, especificamente AGENTS.MD.

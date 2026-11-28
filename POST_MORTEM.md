@@ -52,12 +52,33 @@ python -B -m unittest discover -s tests -v
 A suíte completa passou com 32 testes. Em uma execução adicional com as mesmas 600 inserções sob LRU e MRU, cada política preservou 368 registros vivos e os 232 RIDs excluídos continuaram inválidos após reabertura e reorganização. A contagem final de pins foi zero nos dois casos.
 
 
+## Frente 3 - Hash externo primário e secundário
 ## Frente 2 — Árvore B+ primária e secundária
 
 ### Contrato para integração
 
 | Operação | Interface |
 | --- | --- |
+| Inicializar | Criar e abrir o arquivo pelo `FileManager` com `FILE_TYPE_HASH`. No primário, `table.file_id` e `spec.file_id` identificam esse arquivo. No secundário, `table` identifica o heap aberto e `spec.file_id` identifica o arquivo do índice. Chamar `buckets.create(table, spec, buckets, seed)` uma vez. |
+| Reabrir | Executar `buffer.flush_all()` antes de fechar os arquivos. Reabrir as alças pelo `FileManager`, reconstruir `RelationFile` e `IndexSpec` e chamar `buckets.open_path(table, spec)`. O diretório conserva a semente, a quantidade de baldes, o campo e os indicadores UNIQUE e secundário. |
+| Inserir e excluir | `insert(table, spec, key, value)` recebe a tupla no primário e o RID do heap no secundário. Devolve o RID físico no hash. `delete(table, spec, key, rid)` recebe o RID da tupla na organização original, inclusive para o secundário. Lança `KeyError` quando a ocorrência está ausente. |
+| Ler por RID | `fetch(table, rid)` resolve uma tupla da primária hash com uma leitura lógica do balde. O B+ secundário pode usar esse método para resolver seus RIDs. As mutações do hash preservam os RIDs vivos. |
+| Consultar | `equal()` sonda o balde e sua cadeia. O secundário resolve o RID no heap. `scan()` e `between()` percorrem os baldes da primária ou delegam a varredura ao heap no caminho secundário. Os três métodos retornam contextos de cursor. A ordem da saída é indefinida. |
+| Medir | `buckets.stats(table, spec)` devolve o número de registros, a quantidade de baldes, a semente e os blocos do diretório e de overflow. Expõe o máximo e a média do comprimento de overflow e o fator de carga. Coletar fora do intervalo da consulta porque percorre o arquivo. |
+
+### Formato físico e parâmetros
+
+- O descritor no bloco 0 aponta para o diretório a partir do bloco 1. Cada página do diretório tem uma assinatura de formato, a configuração do hash e até 1.019 ponteiros de 32 bits little-endian. O índice do ponteiro é `MurmurHash3_x86_32(chave, seed) % quantidade_de_baldes`.
+- A chave usa o codec de registros aplicado a um esquema de um campo. Inteiros e reais têm representação little-endian. Textos usam UTF-8 e o preenchimento de `CHAR` segue a largura do esquema. Em chaves de ponto flutuante, zeros com sinal têm a mesma representação e NaN é rejeitado. Chaves nulas podem ser armazenadas no primário NOT UNIQUE sobre campo anulável e aparecem na varredura completa. Igualdade e faixa omitem nulos.
+- Cada balde ocupa 4 KiB e usa a slotted page compartilhada. O enlace `next_block_id` guarda o próximo bloco de overflow. O primário armazena a tupla codificada. O secundário armazena o RID do heap como dois inteiros de 32 bits little-endian seguidos pelos bytes da chave. A exclusão mantém os slots reservados para preservar a identidade dos RIDs. O espaço das tuplas excluídas pode ser recuperado por compactação e os blocos permanecem encadeados.
+- A semente padrão é `0`. Para dimensionar uma carga inicial de referência, usar fator alvo `0,75` e arredondar para cima a razão entre a soma dos bytes previstos das entradas, incluindo quatro bytes por slot, e `0,75 × (4096 − 16)`. Usar pelo menos um balde. O fator observado mede os bytes ocupados por entradas e slots reservados, incluindo overflow, divididos pela capacidade original dos baldes. Pode ultrapassar 1 em cargas concentradas. O diretório permanece estático.
+- O diretório usa a partição INDEX com prioridade 2 e os baldes secundários usam INDEX com prioridade 1. Os baldes da primária com tuplas completas usam DATA. A medição de busca deve distinguir o custo de carregar o diretório a frio do acesso ao balde. O projeto opera com um escritor por contexto e fechamento explícito do buffer.
+
+### Revisão e evidência
+
+O prompt de Paulo César Vaz está no [relatório de uso de IA](RELATORIO_IA.md). A primeira implementação está no commit `a7ac6a4`. O teste de falha ao inicializar um overflow mostrou que uma nova tentativa estendia o arquivo novamente. Para uma cadeia com um balde e um overflow publicado, o arquivo acabava com cinco blocos físicos. A revisão reaproveita o bloco já reservado imediatamente após o último bloco publicado. Com o mesmo teste e reabertura antes da nova tentativa, o arquivo termina com quatro blocos e as duas tuplas permanecem acessíveis.
+
+A suíte na raiz passou com 39 testes, incluindo 7 da Frente 3. Os testes cobrem vetores MurmurHash3, diretório de duas páginas, colisões com três blocos de overflow, busca e remoção na cauda, rejeição de duplicata, multiplicidade, faixa conferida via SQLite e manutenção do secundário sobre o heap real. A mesma carga de estresse com semente 23 preservou 645 registros vivos e invalidou os 175 RIDs removidos em LRU e MRU. As duas políticas registraram 29 blocos de overflow, máximo de 7 por balde e zero pins ao final. A integração com o B+ secundário depende da implementação desse caminho na Frente 2.
 | Criar e reabrir | Crie o arquivo com `FileManager.create_file(caminho, FILE_TYPE_BTREE)`. Na primária, use o mesmo arquivo em `RelationFile` e `IndexSpec`. Na secundária, indique o arquivo da relação em `RelationFile` e o arquivo da B+ em `IndexSpec`. Para reabrir, recupere o mesmo esquema e a mesma especificação. Persista o buffer com `flush_all()` antes de fechar os arquivos. |
 | Carga em massa | `tree.bulk_load(table, spec, rows)` recebe objetos `Located` e exige uma árvore vazia. A primária armazena as tuplas em novas folhas e atribui novos RIDs. A secundária usa os RIDs recebidos. Para construir um secundário sobre uma nova primária, use os `Located` da varredura dessa primária. |
 | Consulta | `tree.open_path(table, spec)` fornece `scan()`, `equal(chave)` e `between(bounds)`. Use `scan(reverse=True)` para percorrer chaves em ordem inversa. As faixas aceitam extremos abertos, fechados ou ausentes. A varredura primária inclui tuplas com chave nula na variante NOT UNIQUE. Igualdade e faixa usam chaves escalares e omitem nulos. |
