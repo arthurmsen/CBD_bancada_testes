@@ -196,18 +196,7 @@ class BufferPoolManager:
         frame_id = self._find_or_evict_frame(page_type)
         frame = self.frames[frame_id]
 
-        # Se o frame escolhido continha dados de outra página suja, grava no disco
-        if not frame.is_free and frame.is_dirty:
-            assert frame.file_id is not None and frame.block_id is not None
-            self.file_manager.write_block(frame.file_id, frame.block_id, frame.data)
-            self.global_metrics.record_dirty_eviction()
-            self.partition_metrics[page_type].record_dirty_eviction()
-            frame.is_dirty = False
-
-        # Se havia uma página mapeada neste frame, remove da page_table
-        if not frame.is_free:
-            old_key = (frame.file_id, frame.block_id)
-            self._page_table.pop(old_key, None)
+        self._evict_page(frame, page_type)
 
         # Lê o bloco físico do disco através do FileManager
         block_bytes = self.file_manager.read_block(file_id, block_id)
@@ -291,6 +280,24 @@ class BufferPoolManager:
                 toss_immediate=state["toss_immediate"],
             )
 
+    @property
+    def work_capacity(self) -> int:
+        return len(self._partitions[PageType.WORK])
+
+    @contextmanager
+    def reserve_work_page(self) -> Generator[bytearray, None, None]:
+        """Reserva um frame WORK sem associá-lo a um bloco em disco."""
+        frame = self.frames[self._find_or_evict_frame(PageType.WORK)]
+        self._evict_page(frame, PageType.WORK)
+        frame.page_type = PageType.WORK
+        frame.pin_count = 1
+        self._update_pinned_gauge()
+        try:
+            yield frame.data
+        finally:
+            frame.reset()
+            self._update_pinned_gauge()
+
     # -------------------------------------------------------------------------
     # Gravação Forçada (Forced Output) e Flush
     # -------------------------------------------------------------------------
@@ -359,6 +366,21 @@ class BufferPoolManager:
     # Auxiliares Internos
     # -------------------------------------------------------------------------
 
+    def _evict_page(self, frame: Frame, page_type: PageType) -> None:
+        if frame.is_free:
+            return
+        assert frame.file_id is not None and frame.block_id is not None
+        if frame.is_dirty:
+            try:
+                self.file_manager.write_block(frame.file_id, frame.block_id, frame.data)
+            except Exception:
+                self._replacers[page_type].unpin(frame.frame_id, priority=frame.priority)
+                raise
+            self.global_metrics.record_dirty_eviction()
+            self.partition_metrics[page_type].record_dirty_eviction()
+        del self._page_table[(frame.file_id, frame.block_id)]
+        frame.reset()
+
     def _find_or_evict_frame(self, page_type: PageType) -> int:
         """
         Localiza um frame livre na partição correspondente à cota.
@@ -368,7 +390,7 @@ class BufferPoolManager:
 
         # 1. Procura primeiro por um frame livre (ainda não utilizado)
         for fid in partition_frames:
-            if self.frames[fid].is_free:
+            if self.frames[fid].is_free and not self.frames[fid].is_pinned:
                 return fid
 
         # 2. Se não houver frame livre, seleciona a vítima no replacer da cota
@@ -411,3 +433,15 @@ class BufferPoolManager:
         """Verifica se uma determinada página física já se encontra carregada em memória."""
         file_id = self._normalize_file_id(file_id_or_path)
         return (file_id, block_id) in self._page_table
+
+    def discard_work_file(self, file_id_or_path: Union[str, Path]) -> None:
+        """Remove páginas de um temporário antes que o arquivo seja apagado."""
+        file_id = self._normalize_file_id(file_id_or_path)
+        frames = [self.frames[fid] for fid in self._partitions[PageType.WORK]
+                  if self.frames[fid].file_id == file_id]
+        if any(frame.is_pinned for frame in frames):
+            raise RuntimeError(f"arquivo WORK ainda tem páginas fixadas: {file_id}")
+        for frame in frames:
+            del self._page_table[(file_id, frame.block_id)]
+            self._replacers[PageType.WORK].remove(frame.frame_id)
+            frame.reset()
