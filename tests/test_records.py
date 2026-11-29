@@ -86,7 +86,9 @@ class RecordPageTests(unittest.TestCase):
 
 class HeapTests(unittest.TestCase):
     def setUp(self):
-        directory = self.enterContext(TemporaryDirectory())
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        directory = tmp.name
         self.directory = directory
         self.context = self.make_context()
         self.schema = Schema("alunos", (

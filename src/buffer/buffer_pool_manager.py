@@ -31,7 +31,13 @@ from src.buffer.constants import (
     PRIORITY_CATALOG,
 )
 from src.buffer.frame import Frame
-from src.buffer.replacer import Replacer, LRUReplacer, MRUReplacer
+from src.buffer.replacer import (
+    Replacer,
+    LRUReplacer,
+    MRUReplacer,
+    FIFOReplacer,
+    ClockReplacer,
+)
 from src.buffer.buffer_metrics import BufferMetrics
 
 
@@ -127,6 +133,10 @@ class BufferPoolManager:
             return LRUReplacer()
         elif replacer_type == ReplacerType.MRU:
             return MRUReplacer()
+        elif replacer_type == ReplacerType.FIFO:
+            return FIFOReplacer()
+        elif replacer_type == ReplacerType.CLOCK:
+            return ClockReplacer()
         else:
             raise ValueError(f"Replacer desconhecido: {replacer_type}")
 

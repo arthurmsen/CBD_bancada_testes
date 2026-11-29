@@ -82,12 +82,15 @@ class RestartablePath:
 
 class PhysicalOperatorTests(unittest.TestCase):
     def setUp(self):
-        directory = self.enterContext(TemporaryDirectory())
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        directory = tmp.name
         files = FileManager(directory)
         self.addCleanup(files.close_all)
         self.context = StorageContext(files, BufferPoolManager(files))
         self.work = Workspace(self.context)
-        self.db = self.enterContext(closing(sqlite3.connect(":memory:")))
+        self.db = sqlite3.connect(":memory:")
+        self.addCleanup(self.db.close)
 
     def load_heap(self, relation, fields, primary_key, rows):
         table = heap.create(self.context, relation + ".cbd", Schema(relation, fields, primary_key))

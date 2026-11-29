@@ -1,0 +1,19 @@
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Comparação controlada das quatro políticas de substituição do Buffer Pool (LRU, MRU, FIFO e Clock — perfil referência, cache frio).}
+\label{tab:politicas}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+\textbf{Cenário Avaliado} & \textbf{LRU} & \textbf{MRU} & \textbf{FIFO} & \textbf{Clock} \\
+\midrule
+Seleção pontual (primary/bplus) & 3 & 3 & 3 & 3 \\
+Seleção pontual (secondary/heap) & 3 & 3 & 3 & 3 \\
+Faixa 50\% (secondary/heap) & 12.446 & 11.990 & 12.446 & 12.446 \\
+Faixa 50\% (secondary/bplus) & 677 & 698 & 677 & 677 \\
+block\_nested\_loop (scan/scan, Grd$\times$Grd) & 16.980 & 16.596 & 16.980 & 16.980 \\
+sort\_merge (scan/scan, Grd$\times$Grd) & 23.784 & 23.763 & 23.784 & 23.784 \\
+partition\_hash (scan/scan, Grd$\times$Grd) & 9.325 & 9.326 & 9.325 & 9.325 \\
+\bottomrule
+\end{tabularx}
+\end{table}

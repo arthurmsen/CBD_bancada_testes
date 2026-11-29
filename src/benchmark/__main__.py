@@ -39,7 +39,7 @@ def main() -> int:
     parser.add_argument("--profile", choices=("sample", "reference"))
     parser.add_argument("--seed", type=int, default=REFERENCE_SEED)
     parser.add_argument("--repetitions", type=int, default=3)
-    parser.add_argument("--policy", choices=("LRU", "MRU", "both"), default="both")
+    parser.add_argument("--policy", choices=("LRU", "MRU", "FIFO", "CLOCK", "both", "all"), default="both")
     parser.add_argument("--cache", choices=("cold", "warm", "both"), default="cold")
     parser.add_argument("--maintenance", action="store_true")
     parser.add_argument("--algorithm", choices=("block_nested_loop", "sort_merge", "partition_hash"))
@@ -60,7 +60,12 @@ def main() -> int:
                 load(oracle, schema, generate(schema, args.seed, counts))
         return 0
 
-    policies = tuple(ReplacerType) if args.policy == "both" else (ReplacerType(args.policy),)
+    if args.policy == "both":
+        policies = (ReplacerType.LRU, ReplacerType.MRU)
+    elif args.policy == "all":
+        policies = tuple(ReplacerType)
+    else:
+        policies = (ReplacerType(args.policy),)
     caches = ("cold", "warm") if args.cache == "both" else (args.cache,)
     measurements = []
     failures = []

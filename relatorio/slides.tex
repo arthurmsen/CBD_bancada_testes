@@ -1,0 +1,419 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,tabularx,array,ragged2e,tikz,xcolor}
+\usetikzlibrary{arrows.meta,positioning}
+
+\definecolor{pescblue}{HTML}{252548}
+\definecolor{pescorange}{HTML}{F47A38}
+\definecolor{softblue}{HTML}{EAF1F8}
+\definecolor{softorange}{HTML}{FFF0E7}
+\definecolor{darkgray}{HTML}{2C3E50}
+
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\Centering\arraybackslash}p{#1}}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamercolor{structure}{fg=pescblue}
+\setbeamercolor{palette primary}{bg=pescblue,fg=white}
+\setbeamercolor{palette secondary}{bg=pescblue!85!black,fg=white}
+\setbeamercolor{palette tertiary}{bg=pescorange,fg=white}
+\setbeamercolor{frametitle}{bg=pescblue,fg=white}
+\setbeamercolor{title}{bg=pescblue,fg=white}
+\setbeamercolor{block title}{bg=pescblue,fg=white}
+\setbeamercolor{block body}{bg=softblue,fg=darkgray}
+\setbeamercolor{block title alerted}{bg=pescorange,fg=white}
+\setbeamercolor{block body alerted}{bg=softorange,fg=darkgray}
+\setbeamercolor{item}{fg=pescorange}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=\paperwidth,ht=2.4ex,dp=1ex,right,rightskip=2ex]{author in head/foot}%
+      \usebeamerfont{page number in head/foot}\insertframenumber\,/\,\inserttotalframenumber%
+    \end{beamercolorbox}%
+  }%
+}
+
+\title[Bancada de Testes de SBD -- COS480]{Bancada de Testes de SBD (Avaliação 2)}
+\subtitle{Organizações de Arquivos, Índices, Buffer Pool e Operadores Relacionais}
+\author[Grupo COS480 -- UFRJ]{%
+  Arthur M. Senra \and Carolina F. F. dos Santos \and Paulo César Vaz \\
+  Pedro N. O. Pessanha \and Raphaela Barbosa \and Ryan D. S. Saraiva
+}
+\institute[UFRJ]{Universidade Federal do Rio de Janeiro -- COS480 (Prof.\ Milton Ramos Ramirez)}
+\date{Novembro de 2026}
+
+\begin{document}
+
+% =========================================================================
+% SLIDE 1 — CAPA
+% =========================================================================
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% =========================================================================
+% SLIDE 2 — OBJETIVO E ARQUITETURA EM 4 CAMADAS
+% =========================================================================
+\begin{frame}{Objetivo, Invariantes e Arquitetura em 4 Camadas}
+  \begin{alertblock}{Pergunta Central}
+    \footnotesize \emph{Qual configuração física de armazenamento, indexação e buffer pool é mais adequada para processar uma dada carga de trabalho sobre uma base de dados?} \textbf{Métrica primária:} transferências de blocos (4\,KiB).
+  \end{alertblock}
+  \vspace{0.18cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.61\textwidth}
+      \vspace{0pt}
+      \begin{tikzpicture}[
+        node distance=2.4mm,
+        layer/.style={draw=pescblue, rounded corners=2pt, fill=softblue, text width=8.2cm, align=left, font=\scriptsize, inner sep=4pt}
+      ]
+        \node[layer, fill=softorange] (c4) {\textbf{Camada 4 -- Bancada (\texttt{src/benchmark/}):} geração determinística (semente 480), oráculo SQLite, matrizes de 52 seleções e 45 junções, CSVs e CV $< 5\%$.};
+        \node[layer, below=of c4] (c3) {\textbf{Camada 3 -- Mini Monitor (\texttt{src/operators/}):} Seleções (\texttt{equal}, \texttt{between}) e Junções (\texttt{BNLJ}, \texttt{Sort-Merge}, \texttt{Partition-Hash}) sob cota \texttt{WORK} ($B = 20$).};
+        \node[layer, below=of c3] (c2) {\textbf{Camada 2 -- Armazenamento (\texttt{records}, \texttt{bplus}, \texttt{hash\_index}):} \emph{slotted pages}, \emph{null bitmap}, catálogo \texttt{catalog.cbd}, Heap+FSM, B+ (prim./sec.) e Hash estático.};
+        \node[layer, below=of c2] (c1) {\textbf{Camada 1 -- Buffer Pool + Arquivos (\texttt{buffer}, \texttt{storage}):} 100 \emph{frames} em 4 cotas fixas, \texttt{LRU}/\texttt{MRU}/\texttt{FIFO}/\texttt{Clock}, blocos de 4\,KiB e contadores Seq vs.\ Seeks.};
+        \draw[-{Latex[length=1.8mm]}, thick, pescblue] (c4) -- (c3);
+        \draw[-{Latex[length=1.8mm]}, thick, pescblue] (c3) -- (c2);
+        \draw[-{Latex[length=1.8mm]}, thick, pescblue] (c2) -- (c1);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \vspace{0pt}
+      \begin{block}{Invariantes Garantidas}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Isolamento estrito:} cada camada consome apenas a inferior.
+          \item \textbf{Zero bypass do Buffer:} verificado por auditoria AST em \texttt{tests/test\_stress.py}.
+          \item \textbf{Sem parser/otimizador SQL:} caminhos escolhidos explicitamente.
+          \item \textbf{Limite rígido de RAM:} operadores respeitam $B = 20$ \emph{frames} \texttt{WORK} (pico medido $\le 20$).
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% SLIDE 3 — CAMADA 1: ARQUIVOS E BUFFER POOL
+% =========================================================================
+\begin{frame}{O que foi Implementado — Camada 1: Arquivos e Buffer Pool}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \vspace{0pt}
+      \begin{block}{Gerente de Arquivos (\texttt{src/storage/})}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Blocos de 4\,KiB:} alinhamento a páginas do SO/4Kn, \emph{fan-out} 186 na B+ e 100 \emph{frames} em 400\,KiB (preteridos: 2\,KiB dobra E/S; 8\,KiB corta \emph{frames} pela metade).
+          \item \textbf{Offset direto $O(1)$:} \texttt{block\_id * 4096} por arquivo.
+          \item \textbf{Bloco 0 (\texttt{FileHeader}):} metadados lidos em 1 E/S.
+          \item \textbf{Free List LIFO $O(1)$:} custo zero em disco (usa os 4 bytes iniciais do bloco livre).
+          \item \textbf{Instrumentação física:} separa leituras/escritas \textbf{sequenciais} vs.\ \textbf{aleatórias (\emph{seeks})} locais e globais.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \vspace{0pt}
+      \begin{block}{Buffer Pool Manager (\texttt{src/buffer/})}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{100 frames (1:1) em 4 cotas rígidas:}
+            \texttt{CATALOG} (5), \texttt{INDEX} (25), \texttt{DATA} (50), \texttt{WORK} (20) — evita \emph{buffer pollution} e garante determinismo de $B=20$.
+          \item \textbf{4 políticas suportadas:} \texttt{LRU}, \texttt{MRU}, \texttt{FIFO} e \texttt{Clock} (Segunda Chance).
+          \item \textbf{Proteção contra bugs:} \texttt{pin\_guard} (\emph{context manager}) elimina vazamento de \emph{pins} e perda de \emph{dirty bit}.
+          \item \textbf{Recursos avançados:} \texttt{toss\_immediate}, retenção preferencial (níveis 0--3), \texttt{force\_page}/\texttt{flush\_all} e \texttt{prefetch\_blocks}.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% SLIDE 4 — CAMADA 2: REGISTROS, ORGANIZAÇÕES E ÍNDICES
+% =========================================================================
+\begin{frame}{O que foi Implementado — Camada 2: Armazenamento e Índices}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \vspace{0pt}
+      \begin{block}{Registros, Slotted Page e Heap}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Blocagem \emph{unspanned}} em \emph{slotted pages} de 4\,KiB (cabeçalho 16\,B, slots 4\,B, corpo de trás para frente).
+          \item \textbf{Codec completo:} fixos (\texttt{INT}, \texttt{FLOAT}, \texttt{CHAR}), \texttt{VARCHAR} UTF-8, multivalorados, \emph{Null Bitmap} e derivados.
+          \item \textbf{Deleção com \emph{tombstone} (\texttt{0xFFFF}):} mantém RIDs estáveis sob compactação \emph{lazy}.
+          \item \textbf{Heap + FSM:} diretório em disco (Bloco 1+) com bitmap em RAM para inserção em $O(1)$.
+          \item \textbf{Catálogo \texttt{catalog.cbd}:} versionado + coordenador de manutenção de índices com \emph{rollback}.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \vspace{0pt}
+      \begin{block}{Árvore B+ e Hash Externo Estático}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{B+ Primária (\texttt{UNIQUE}/\texttt{NOT UNIQUE}):} \emph{fan-out} 186 (mín.\ 93), folhas duplamente encadeadas com tuplas completas, \emph{bulk loading} \emph{bottom-up}, \emph{splits}, \emph{borrow/merge} e separadores longos ($>13$\,B).
+          \item \textbf{B+ Secundária (\texttt{NOT UNIQUE}):} uma única entrada por chave com \emph{posting list} compacta de RIDs (6\,B) + blocos de \emph{overflow} (681 RIDs/bloco); suporta \emph{clustering} sobre B+ e Hash.
+          \item \textbf{Hash Externo Estático:} \texttt{MurmurHash3\_x86\_32}, fator alvo 0,75, diretório multipágina, \emph{overflow} encadeado; primário \texttt{UNIQUE}/\texttt{NOT UNIQUE} e secundário \texttt{UNIQUE} sobre Heap.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% SLIDE 5 — CAMADAS 3 E 4: OPERADORES, BASE E VALIDAÇÃO
+% =========================================================================
+\begin{frame}{O que foi Implementado — Operadores, Base e Validação}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      \vspace{0pt}
+      \begin{block}{Operadores Relacionais (\texttt{src/operators/})}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Seleções:} igualdade \texttt{UNIQUE} (\texttt{inscricao\_id}) e faixas \texttt{NOT UNIQUE} (\texttt{nota}: $<, \le, >, \ge$) a 1\% e 50\%.
+          \item \textbf{BNLJ:} menor relação como externa em lotes de até $B-2 = 18$ \emph{frames} \texttt{WORK}.
+          \item \textbf{Sort-Merge:} aproveita entradas ordenadas (B+); caso contrário, gera \emph{runs} com \emph{heapsort} in-page e \emph{merge} multi-vias em temporários \texttt{WORK}.
+          \item \textbf{Partition-Hash:} 19 partições ($h_1$); tabela \emph{hash} ($h_2$) da menor partição \textbf{paginada dentro dos \emph{frames} \texttt{WORK}}, suportando \emph{skew} severo.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \vspace{0pt}
+      \begin{block}{Base Universitária e Validação}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{6 tabelas (semente 480):} \texttt{Aluno} (5.000; 223 bl.), \texttt{Inscricao} (25.000; 1.289 bl.), \texttt{Curso}, \texttt{Disciplina}, \texttt{Turma}, \texttt{Detalhes}.
+          \item \textbf{Porte pequeno ($\le 20$ bl.):} 100 alunos (5 bl.) e 300 inscrições (16 bl.).
+          \item \textbf{1.164 medições principais} (amostra + referência) + 808 clustering + 84 quatro políticas + 72 cache + 18 prefetch.
+          \item \textbf{100\% validadas no SQLite} (colunas e multiplicidade), \textbf{CV = 0\%} e \textbf{78/78 testes automatizados} (unitários + estresse).
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% SLIDE 6 — RESULTADOS: OCUPAÇÃO EM DISCO (DETALHADA)
+% =========================================================================
+\begin{frame}{Resultados — Ocupação Detalhada em Disco (25.000 registros)}
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.14}
+  \begin{tabularx}{\linewidth}{@{}Yrrrrrr@{}}
+    \toprule
+    \textbf{Configuração Física (\texttt{Inscricao\_Aluno\_Turma})} & \textbf{Dados/Folhas} & \textbf{Dir./Int.} & \textbf{Overflow} & \textbf{Índ.\ Aux.} & \textbf{Antes $\to$ Depois} & \textbf{Total (KiB)} \\
+    \midrule
+    Heap (sem índice) & 1.289 & 1 & 0 & 0 & 1.291 $\to$ 1.291 & 5.164 \\
+    B+ Primária (\texttt{UNIQUE}: \texttt{inscricao\_id}) & 1.299 & 8 & 0 & 0 & 1.308 $\to$ 1.308 & 5.232 \\
+    B+ Primária (\texttt{NOT UNIQUE}: \texttt{nota}) & 1.300 & 9 & 0 & 0 & 1.308 $\to$ 1.310 & 5.240 \\
+    Hash Primário (\texttt{UNIQUE}: \texttt{inscricao\_id}) & 1.691 & 2 & 178 & 0 & 1.872 $\to$ 1.872 & 7.488 \\
+    Hash Primário (\texttt{NOT UNIQUE}: \texttt{nota}) & 1.691 & 2 & 1.214 & 0 & 2.908 $\to$ 2.908 & 11.632 \\
+    Heap + Hash Secundário (\texttt{UNIQUE}) & 1.289 & 1 & 0 & 199 & 1.490 $\to$ 1.490 & 5.960 \\
+    Heap + B+ Secundária (\texttt{NOT UNIQUE}) & 1.289 & 1 & 0 & 52 & 1.343 $\to$ 1.343 & 5.372 \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.2cm}
+  \begin{alertblock}{Por que há essa diferença de espaço?}
+    \scriptsize
+    \begin{itemize}
+      \item \textbf{B+ Primária} adiciona apenas 8--9 nós internos ($\approx 1{,}3\%$ sobre o Heap) graças ao \emph{fan-out} de 186.
+      \item \textbf{Hash \texttt{NOT UNIQUE} (\texttt{nota})} gera \textbf{1.214 blocos de \emph{overflow}} (2,2$\times$ o Heap) por concentrar 25.000 registros em apenas 100 valores distintos.
+      \item \textbf{B+ Secundária} ocupa apenas \textbf{52 blocos} (50 folhas + 1 interno + Bloco 0) graças às \emph{posting lists} sem repetição de chave.
+    \end{itemize}
+  \end{alertblock}
+\end{frame}
+
+% =========================================================================
+% SLIDE 7 — RESULTADOS: SELEÇÃO PONTUAL (UNIQUE)
+% =========================================================================
+\begin{frame}{Resultados — Seleção Pontual em Chave \texttt{UNIQUE} (\texttt{inscricao\_id})}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.55\textwidth}
+      \vspace{0pt}
+      \centering
+      \includegraphics[width=\linewidth]{figuras/fig1_selecao_pontual.png}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \vspace{0pt}
+      \begin{block}{Por que Hash e B+ vencem?}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Heap (1.289 bl., 0\% hit):} varredura completa ($b=1.289$, 1 \emph{seek}); parada antecipada na 1ª ocorrência reduziria à média teórica $b/2 \approx 645$.
+          \item \textbf{B+ Primária (3 bl., 40\% hit):} coincide com a altura $h = 3$.
+          \item \textbf{Hash Primário (3 bl. vs.\ 1,11):} em cache frio, lê diretório + balde + \emph{overflow}.
+          \item \textbf{Hash Sec.\ s/ Heap (3 bl., 25\% hit):} diretório + balde + 1 acesso ao Heap.
+        \end{itemize}
+      \end{block}
+      \begin{alertblock}{Quando escolher qual?}
+        \scriptsize
+        \textbf{Hash} para igualdade pura em OLTP; \textbf{B+ Primária} quando também houver faixas (mesmos 3 bl.\ na igualdade!).
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% SLIDE 8 — RESULTADOS: SELEÇÃO POR FAIXA (1% vs 50%)
+% =========================================================================
+\begin{frame}{Resultados — Seleção por Faixa (\texttt{nota}: 1\% vs.\ 50\%)}
+  \centering
+  \includegraphics[width=0.86\linewidth]{figuras/fig2_selecao_faixa_1_50.png}
+  \vspace{0.05cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \vspace{0pt}
+      \begin{block}{\scriptsize Por que B+ Primária vence nas duas seletividades?}
+        \scriptsize Navega $h=3$ e percorre folhas encadeadas sequencialmente: \textbf{15 bl.} (1\%) e \textbf{651 bl.} (50\%) com apenas 3--4 \emph{seeks}.
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \vspace{0pt}
+      \begin{alertblock}{\scriptsize Por que B+ Secundária s/ Heap colapsa em 50\%?}
+        \scriptsize Mediu \textbf{12.446 bl.} (11.968 \emph{seeks}, 0,6\% \emph{hit ratio} — quase 10$\times$ pior que Heap Scan!), pois cada RID aponta para uma página aleatória.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% SLIDE 9 — RESULTADOS: CLUSTERING FÍSICO
+% =========================================================================
+\begin{frame}{Resultados — Efeito do Clustering Físico (25.000 inscrições)}
+  \centering
+  \includegraphics[width=0.78\linewidth]{figuras/fig3_clustering_fisico.png}
+  \vspace{0.05cm}
+  \begin{alertblock}{\scriptsize Por que o Clustering reduz em até 19,1$\times$ o custo da B+ Secundária?}
+    \scriptsize
+    Quando a organização primária agrupa fisicamente por \texttt{nota} (em vez da PK \texttt{inscricao\_id}), a taxa de acerto na faixa 50\% salta de \textbf{0,6\% para 94,6\%} (11.850 \emph{hits} em 12.527 requisições):
+    \begin{itemize}
+      \item \textbf{B+ Clustering:} faixa 50\% cai de \textbf{12.410 $\to$ 649 leituras} (\textbf{-94,8\%}); igualdade cai de 248,4 $\to$ 13,9 bl./consulta.
+      \item \textbf{Hash Clustering:} faixa 50\% cai de \textbf{11.664 $\to$ 654 leituras} (\textbf{-94,4\%}); igualdade cai de 233,4 $\to$ 13,1 bl./consulta.
+    \end{itemize}
+  \end{alertblock}
+\end{frame}
+
+% =========================================================================
+% SLIDE 10 — RESULTADOS: JUNÇÕES POR PORTE
+% =========================================================================
+\begin{frame}{Resultados — Junções por Porte das Relações (\texttt{P$\times$P}, \texttt{P$\times$G}, \texttt{G$\times$G})}
+  \centering
+  \includegraphics[width=0.84\linewidth]{figuras/fig4_juncoes_por_tamanho.png}
+  \vspace{0.05cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \vspace{0pt}
+      \begin{block}{\scriptsize Por que BNLJ vence em \texttt{P$\times$P} e \texttt{P$\times$G}?}
+        \scriptsize Quando a menor tabela cabe nos $B-2=18$ \emph{frames} \texttt{WORK} (5 bl.), o BNLJ faz \textbf{1 única varredura} da interna ($b_R + b_S = 1.295$ bl.), sem gravar temporários.
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \vspace{0pt}
+      \begin{alertblock}{\scriptsize Por que BNLJ perde em \texttt{G$\times$G}?}
+        \scriptsize Com $b_R = 223$ bl., exige $\lceil 223/18 \rceil = 13$ varreduras completas da interna (\textbf{16.980 bl.}, exato ao modelo teórico!), tornando-se quadrático.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% SLIDE 11 — RESULTADOS: JUNÇÕES G×G NOS 5 PARES DE ACESSO
+% =========================================================================
+\begin{frame}{Resultados — Junção \texttt{Grande $\times$ Grande} nos 5 Pares de Acesso}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.60\textwidth}
+      \vspace{0pt}
+      \centering
+      \includegraphics[width=\linewidth]{figuras/fig5_juncoes_por_acesso.png}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \vspace{0pt}
+      \begin{block}{3 Lições Fundamentais}
+        \scriptsize
+        \begin{enumerate}
+          \item \textbf{Sort-Merge \texttt{prim/prim} é o campeão absoluto (1.526 bl., 0 gravações):} dispensa ordenação externa ($b_R + b_S$ vs.\ $3(b_R+b_S) = 4.572$).
+          \item \textbf{Partition-Hash vence sem índices (9.325 bl.):} supera BNLJ (16.980) e SMJ (23.784, que precisou de 2 passes de \emph{merge} com $M=20$).
+          \item \textbf{Nunca usar B+ sec.\ não clusterizada no BNLJ:} gera \textbf{313k--458k bl.} por revisitar páginas aleatórias do Heap a cada laço interno.
+        \end{enumerate}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% SLIDE 12 — RESULTADOS: 4 POLÍTICAS DE BUFFER POOL
+% =========================================================================
+\begin{frame}{Resultados — Comparação das 4 Políticas (\texttt{LRU}, \texttt{MRU}, \texttt{FIFO}, \texttt{Clock})}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.59\textwidth}
+      \vspace{0pt}
+      \centering
+      \includegraphics[width=\linewidth]{figuras/fig6_politicas_buffer.png}
+    \end{column}
+    \begin{column}{0.39\textwidth}
+      \vspace{0pt}
+      \begin{block}{Por que cada política vence?}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{MRU vence em varreduras cíclicas ($> \text{buffer}$):} em \texttt{BNLJ scan/scan}, \texttt{LRU}/\texttt{FIFO}/\texttt{Clock} expulsam as páginas iniciais prestes a serem relidas (\emph{sequential flooding}); \textbf{MRU economiza 384 bl.} (e \textbf{600 bl.} em \texttt{prim/scan} e \textbf{456 bl.} na faixa 50\% Heap).
+          \item \textbf{LRU e Clock vencem com localidade:} na faixa 50\% sobre B+ clustering, \texttt{LRU}/\texttt{Clock} leem \textbf{677 bl.} vs.\ \textbf{698 bl.} no \texttt{MRU}.
+          \item \textbf{Clock} reproduz \texttt{LRU} com menor custo de controle.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% SLIDE 13 — RESULTADOS: CACHE QUENTE E PREFETCHING
+% =========================================================================
+\begin{frame}{Resultados — Cache Frio vs.\ Quente e Prefetching em Lote}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \vspace{0pt}
+      \centering
+      \includegraphics[height=3.6cm,width=\linewidth,keepaspectratio]{figuras/fig7_cache_frio_quente.png}
+      \vspace{0.1cm}
+      \begin{block}{\scriptsize Impacto do Cache Quente (\texttt{warm})}
+        \scriptsize Quando o \emph{working set} cabe nas cotas \texttt{INDEX}/\texttt{DATA} (buscas pontuais, BNLJ/SMJ \texttt{P$\times$P}), o \emph{hit ratio} atinge \textbf{100\%} (0 transferências). Na faixa 1\% B+ primária, cai de 15 $\to$ \textbf{1 bloco} (93,3\%).
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \vspace{0pt}
+      \centering
+      \includegraphics[height=3.6cm,width=\linewidth,keepaspectratio]{figuras/fig8_prefetch_seeks.png}
+      \vspace{0.1cm}
+      \begin{block}{\scriptsize Impacto do Prefetching (\texttt{prefetch\_blocks})}
+        \scriptsize Mantém os 1.512 blocos totais, mas na leitura intercalada (\texttt{Aluno} + \texttt{Inscrição}) converte saltos aleatórios em rajadas sequenciais, reduzindo \emph{seeks} em \textbf{-74,9\%} (lote 4) e \textbf{-87,4\%} (lote 8).
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% SLIDE 14 — CONCLUSÃO: GUIA DE ESCOLHA
+% =========================================================================
+\begin{frame}{Conclusão — Qual Configuração do SBD Escolher?}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabularx}{\linewidth}{@{}L{2.7cm}L{2.1cm}L{2.2cm}C{1.4cm}Y@{}}
+    \toprule
+    \textbf{Perfil de Carga} & \textbf{Org.\ Primária} & \textbf{Índice / Join} & \textbf{Buffer} & \textbf{Por que escolher?} \\
+    \midrule
+    OLTP — igualdade \texttt{UNIQUE} & Hash Estático (ou B+) & Primário (ou Hash sec.) & \texttt{LRU}/\texttt{Clock} & 3 bl.\ (0 em cache quente) vs.\ 1.289 no Heap. \\
+    Faixa seletiva ($\approx 1\%$) & Árvore B+ Primária & Primário B+ & \texttt{LRU}/\texttt{Clock} & 15 bl.\ e 3 \emph{seeks} vs.\ 249 (B+ sec.\ Heap) e 2.907 (Hash). \\
+    Faixa ampla ($\approx 50\%$) & Árvore B+ Primária & Primário B+ (ou Clustering) & \texttt{LRU} & 651 bl.; evitar B+ sec.\ sobre Heap (12.446 bl.). \\
+    Join \texttt{G$\times$G} ordenado & B+ na chave de join & \textbf{Sort-Merge} & \texttt{LRU} & \textbf{1.526 bl.} — dispensa ordenação externa (6$\times$ menor que PHJ). \\
+    Join \texttt{G$\times$G} sem índices & Heap & \textbf{Partition-Hash} & \texttt{LRU} & \textbf{9.325 bl.} — linear vs.\ BNLJ (16.980) e SMJ 2 passes (23.784). \\
+    Join \texttt{P$\times$G} (ext.\ $\le 18$ bl.) & Heap ou B+ & \textbf{Block Nested-Loop} & \textbf{MRU} & \textbf{1.295 bl.} — 1 passada sem temporários; MRU evita \emph{flooding}. \\
+    Leituras intercaladas & Heap / B+ & \textbf{Prefetch} (lote 4--8) & Cotas fixas & Reduz \emph{seeks} físicos em até \textbf{87,4\%}. \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.18cm}
+  \centering
+  \scriptsize \textcolor{pescblue}{\textbf{Referências base:}} Silberschatz, Korth \& Sudarshan (7ª ed., caps.\ 12--15) $\cdot$ Elmasri \& Navathe (7ª ed., caps.\ 16--19).
+\end{frame}
+
+\end{document}

@@ -1,0 +1,364 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[a4paper,margin=2cm,headheight=14pt]{geometry}
+\usepackage{graphicx,booktabs,tabularx,array,ragged2e,tikz,enumitem,xcolor,microtype,fancyhdr,caption,float,hyperref}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\renewcommand{\contentsname}{Sumário}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabela}
+\renewcommand{\refname}{Referências}
+
+\definecolor{pescblue}{HTML}{252548}
+\definecolor{pescorange}{HTML}{F47A38}
+\definecolor{softblue}{HTML}{EAF1F8}
+\definecolor{softorange}{HTML}{FFF0E7}
+
+\hypersetup{colorlinks=true,linkcolor=pescblue,urlcolor=pescblue,citecolor=pescblue}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{2pt}
+\captionsetup{font=small,labelfont=bf}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{C}[1]{>{\Centering\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{COS480 -- Construção de Banco de Dados}
+\rhead{Avaliação 2 -- Bancada de Testes de SBD}
+\cfoot{\thepage}
+
+\begin{document}
+
+% =========================================================================
+% FOLHA DE ROSTO
+% =========================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+{\Large Universidade Federal do Rio de Janeiro}\par
+\vspace{0.35cm}
+\IfFileExists{pesc-logo.png}{\includegraphics[height=3.6cm,keepaspectratio]{pesc-logo.png}\par\vspace{0.35cm}}{\vspace{0.5cm}}
+\vspace{0.4cm}
+{\color{pescblue}\rule{0.82\textwidth}{1.2pt}}\par
+\vspace{0.35cm}
+{\Huge\bfseries Bancada de Testes de SBD}\par
+\vspace{0.2cm}
+{\Large Avaliação Comparativa de Organizações de Arquivos, Índices, Buffer Pool e Operadores Relacionais}\par
+\vspace{0.35cm}
+{\color{pescorange}\rule{0.82\textwidth}{1.2pt}}\par
+\vspace{0.65cm}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}ll@{}}
+\textbf{Disciplina:} & Construção de Banco de Dados -- COS480 \\
+\textbf{Professor:} & Milton Ramos Ramirez \\
+\textbf{Avaliação:} & Avaliação 2 -- Indexação e Processamento de Consultas \\
+\end{tabular}
+\vspace{0.75cm}
+
+{\large\bfseries Integrantes}\par
+\vspace{0.2cm}
+\begin{tabular}{@{}ll@{}}
+Arthur Monteiro Senra & DRE: \textcolor{pescorange}{123064074} \\
+Carolina Falcão Fernandez dos Santos & DRE: \textcolor{pescorange}{123181672} \\
+Paulo César Vaz & DRE: \textcolor{pescorange}{123105464} \\
+Pedro Nunes de Oliveira Pessanha & DRE: \textcolor{pescorange}{123177330} \\
+Raphaela Barbosa & DRE: \textcolor{pescorange}{123258055} \\
+Ryan Domingos dos Santos Saraiva & DRE: \textcolor{pescorange}{123137429} \\
+\end{tabular}
+\vfill
+Rio de Janeiro, novembro de 2026
+\end{center}
+\end{titlepage}
+
+% =========================================================================
+% RESUMO E SUMÁRIO
+% =========================================================================
+\pagenumbering{arabic}
+\setcounter{page}{2}
+\begin{center}{\LARGE\bfseries Resumo}\end{center}
+Este relatório técnico apresenta o projeto, a implementação em quatro camadas e a avaliação experimental de uma bancada de testes (\emph{benchmark}) para um Sistema de Banco de Dados (SBD) relacional, construída para responder à pergunta central: \emph{qual configuração física de armazenamento, indexação e buffer pool é mais adequada para processar uma dada carga de trabalho sobre uma base de dados?} A arquitetura isola rigorosamente o Gerente de Arquivos (blocos fixos de 4\,KiB e instrumentação de leituras/gravações sequenciais e \emph{seeks}), o Gerente de Buffer Pool (100 \emph{frames} em quatro cotas rígidas, políticas \texttt{LRU}, \texttt{MRU}, \texttt{FIFO} e \texttt{Clock}, \emph{toss-immediate}, retenção preferencial e \emph{prefetching}), o Gerente de Armazenamento (Heap, Árvore B+ primária/secundária e Hash estático primário/secundário) e o Mini Monitor de Execução (seleções e junções \emph{Block Nested-Loop}, \emph{Sort-Merge} e \emph{Partition-Hash} sob orçamento estrito de 20 \emph{frames} \texttt{WORK}). As matrizes amostral e de referência totalizaram 1.164 medições principais (mais experimentos controlados de \emph{clustering} físico, quatro políticas de substituição, cache frio vs.\ quente e \emph{prefetching}), todas validadas contra SQLite com coeficiente de variação de 0\%. Confrontam-se os custos medidos com os modelos analíticos de Silberschatz, Korth e Sudarshan e de Elmasri e Navathe, culminando em um guia prático de recomendação por perfil de carga.
+
+\textbf{Palavras-chave:} gerente de armazenamento; buffer pool; árvore B+; hashing estático; block nested-loop; sort-merge join; partition-hash join; avaliação de desempenho.
+
+\tableofcontents
+\newpage
+
+% =========================================================================
+% 1. INTRODUÇÃO E ARQUITETURA
+% =========================================================================
+\section{Introdução e Arquitetura da Bancada}
+
+O desempenho de um Sistema Gerenciador de Banco de Dados (SGBD) relacional em consultas de seleção e junção é dominado pelo volume de transferências de blocos entre a memória secundária e a memória principal \cite{silberschatz,elmasri}. Para mensurar de forma rigorosa e reproduzível esse comportamento, construiu-se uma bancada de testes instrumentada em Python sem uso de \emph{parser} SQL nem otimizador de consultas: o orquestrador de experimentos escolhe explicitamente a organização física, o índice, o algoritmo de execução e a política de substituição do \emph{buffer pool}.
+
+A arquitetura obedece a quatro camadas hierárquicas estritamente isoladas (Figura~\ref{fig:arquitetura}), respeitando duas invariantes centrais: (i) nenhuma camada acima do \texttt{BufferPoolManager} realiza leitura ou gravação direta em disco, garantindo comparabilidade exata das contagens de E/S; e (ii) nenhum operador relacional aloca estruturas nativas da linguagem que ultrapassem os 20 \emph{frames} reservados na partição \texttt{WORK}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=4.5mm,
+    layer/.style={draw=pescblue, rounded corners=2pt, fill=softblue, text width=14.2cm, align=left, font=\footnotesize, inner sep=6pt}
+]
+\node[layer, fill=softorange] (c4) {\textbf{Camada 4 -- Bancada Experimental (\texttt{src/benchmark/}):} geração determinística da base universitária (semente 480), espelho oráculo em SQLite, matriz de 52 seleções e 45 junções, coleta de métricas, validação de estabilidade ($\text{CV} < 5\%$) e exportação CSV.};
+\node[layer, below=of c4] (c3) {\textbf{Camada 3 -- Mini Monitor de Execução (\texttt{src/operators/}):} primitivas de seleção (\texttt{equal}, \texttt{between}) e junção (\texttt{block\_nested\_loop}, \texttt{sort\_merge}, \texttt{partition\_hash}) operando estritamente sobre a cota \texttt{WORK} ($B = 20$ \emph{frames}).};
+\node[layer, below=of c3] (c2) {\textbf{Camada 2 -- Gerente de Armazenamento (\texttt{src/records/}, \texttt{src/bplus/}, \texttt{src/hash\_index/}):} \emph{slotted pages} de 4\,KiB, codec de registros com \emph{null bitmap}, mini catálogo versionado (\texttt{catalog.cbd}), Heap com FSM, Árvores B+ (primária e secundária com \emph{posting lists}) e Hash estático (MurmurHash3 + \emph{overflow}).};
+\node[layer, below=of c2] (c1) {\textbf{Camada 1 -- Gerente de Buffer Pool e Gerente de Arquivos (\texttt{src/buffer/}, \texttt{src/storage/}):} 100 \emph{frames} em cotas rígidas (\texttt{CATALOG}, \texttt{INDEX}, \texttt{DATA}, \texttt{WORK}), políticas \texttt{LRU}/\texttt{MRU}/\texttt{FIFO}/\texttt{Clock}, \texttt{pin\_guard}, \emph{toss-immediate}, retenção preferencial, \emph{prefetching} e disco simulado com blocos de 4\,KiB e contadores sequenciais vs.\ \emph{seeks}.};
+\draw[-{Latex[length=2.2mm]}, thick, pescblue] (c4) -- (c3);
+\draw[-{Latex[length=2.2mm]}, thick, pescblue] (c3) -- (c2);
+\draw[-{Latex[length=2.2mm]}, thick, pescblue] (c2) -- (c1);
+\end{tikzpicture}
+\caption{Arquitetura em quatro camadas da bancada de testes e isolamento estrito de interfaces.}
+\label{fig:arquitetura}
+\end{figure}
+
+% =========================================================================
+% 2. DECISÕES DE PROJETO E ALTERNATIVAS PRETERIDAS
+% =========================================================================
+\section{Decisões de Projeto e Comparação com Alternativas Preteridas}
+
+Todas as decisões físicas e algorítmicas foram fundamentadas nos capítulos de armazenamento, indexação e processamento de consultas de \cite{silberschatz} e \cite{elmasri}.
+
+\subsection{Gerente de Arquivos (Camada 1 -- Disco Simulado)}
+
+\begin{itemize}[leftmargin=1.4em]
+    \item \textbf{Tamanho de bloco (4\,KiB = 4.096 bytes):} adotado por alinhar-se nativamente às páginas de memória virtual do sistema operacional e aos setores físicos 4Kn, proporcionando \emph{fan-out} de 186 filhos nos nós internos da B+ e 100 \emph{frames} em um orçamento de 400\,KiB. \emph{Alternativas preteridas:} blocos de 2\,KiB elevam a sobrecarga percentual de cabeçalho e dobram o número de transferências em varreduras; blocos de 8\,KiB reduziriam à metade o número de \emph{frames} no \emph{buffer pool}, restringindo severamente os lotes do BNLJ e o número de partições do \emph{Partition-Hash}.
+    \item \textbf{Alocação por \emph{offset} direto ($O(1)$):} cada relação ou índice ocupa um arquivo binário próprio com endereçamento $\text{offset} = \text{block\_id} \times 4096$. \emph{Preteridas:} alocação encadeada inviabilizaria acesso aleatório em $O(1)$ para índices; alocação contígua pré-fixada impediria crescimento dinâmico sem realocação integral.
+    \item \textbf{Cabeçalho no Bloco 0 (\texttt{FileHeader}):} layout binário fixo de 4.096 bytes (\texttt{magic\_number = 0x0CBD2026}, tipo de arquivo, total de blocos, \texttt{free\_list\_head}, extremos de dados, raiz/diretório e cardinalidade), carregado em exatamente 1 leitura física na abertura.
+    \item \textbf{Gerência de blocos livres via \emph{Free List} LIFO em $O(1)$:} encadeia blocos vagos utilizando os primeiros 4 bytes do próprio bloco livre (custo zero em disco) e estende sequencialmente o arquivo quando a lista esvazia. \emph{Preterida:} \emph{Free Space Bitmap} em nível de arquivo exigiria alocar e encadear blocos adicionais de mapa conforme o crescimento.
+    \item \textbf{Instrumentação de E/S física:} o \texttt{FileManager} mantém contadores globais e por arquivo distinguindo leituras/gravações sequenciais ($\text{block\_id} = \text{last\_block\_id} + 1$ no mesmo arquivo) de acessos aleatórios (\emph{seeks} e distância acumulada $|\Delta|$).
+\end{itemize}
+
+\subsection{Gerente de Buffer Pool (Camada 1 -- Memória Principal)}
+
+\begin{itemize}[leftmargin=1.4em]
+    \item \textbf{Dimensionamento e proporção 1:1:} 100 \emph{frames} de 4\,KiB (400\,KiB totais), com correspondência exata de 1 bloco de disco por página do \emph{buffer}. Esse porte permite que relações pequenas ($\le 20$ blocos) residam integralmente na cota \texttt{WORK}, enquanto relações grandes ($223$ e $1.289$ blocos) forçam substituição e múltiplas passadas.
+    \item \textbf{Particionamento rígido por cotas fixas:} \texttt{CATALOG} (5\% = 5 \emph{frames}), \texttt{INDEX} (25\% = 25 \emph{frames}), \texttt{DATA} (50\% = 50 \emph{frames}) e \texttt{WORK} (20\% = 20 \emph{frames}). \emph{Preteridas:} \emph{pool} inteiramente compartilhado sofre de \emph{buffer pollution} durante varreduras extensas (expulsando nós internos de índice e catálogo) e quebra o determinismo do parâmetro $B=20$ nas fórmulas analíticas de junção.
+    \item \textbf{Políticas de substituição (\texttt{LRU}, \texttt{MRU}, \texttt{FIFO} e \texttt{Clock}):} a matriz integral avaliou \texttt{LRU} (localidade temporal) e \texttt{MRU} (ótima para laços internos cíclicos de BNLJ \cite{silberschatz}). Adicionalmente, implementaram-se e avaliaram-se em experimento controlado \texttt{FIFO} (ordem estrita de entrada, imune a \emph{hits}) e \texttt{Clock} (segunda chance com ponteiro circular e bit de referência), atendendo integralmente às quatro políticas clássicas de \cite{elmasri}.
+    \item \textbf{Estratégias avançadas:} \emph{pin/unpin} protegido pelo \emph{context manager} \texttt{pin\_guard} (eliminando vazamento de \emph{pins} e perda de \emph{dirty bit}); \emph{toss-immediate} ativo em varreduras de passagem única; gravação forçada (\texttt{force\_page}/\texttt{flush\_all}); retenção preferencial hierárquica (nível 3 catálogo, 2 nós internos/diretório, 1 folhas, 0 dados/trabalho); e \emph{prefetching} em lote (\texttt{prefetch\_blocks}), mantido desligado na matriz principal para comparabilidade com os modelos analíticos e avaliado isoladamente em experimento dedicado.
+\end{itemize}
+
+\subsection{Layout de Registros, Organizações Primárias e Índices (Camada 2)}
+
+\begin{itemize}[leftmargin=1.4em]
+    \item \textbf{Blocagem não estendida (\emph{unspanned}) e \emph{Slotted Page}:} cada página de 4\,KiB possui cabeçalho de 16 bytes, diretório de slots \texttt{(offset, length)} de 4 bytes crescendo do início para o meio e corpo de registros crescendo do fim para o meio \cite{silberschatz}. Tuplas são endereçadas por $\text{RID} = (\text{block\_id}, \text{slot\_num})$. Registros suportam campos fixos (\texttt{INT} 4B, \texttt{FLOAT} 8B, \texttt{CHAR(N)}), variáveis (\texttt{VARCHAR} UTF-8 via diretório de ponteiros), multivalorados (prefixo de contagem), \emph{Null Bitmap} (1--2 bytes) e campos derivados computados na leitura. Deleções aplicam \emph{tombstone} (\texttt{0xFFFF}), preservando RIDs estáveis sob compactação sob demanda (\emph{lazy defragmentation}).
+    \item \textbf{Heap File:} emprega diretório de espaço livre (FSM) persistido a partir do Bloco 1 (2.048 entradas de 16 bits por bloco de diretório) indexado em memória por bitmap de capacidades para escolha de página candidata em $O(1)$.
+    \item \textbf{Árvore B+ Primária (\texttt{UNIQUE}/\texttt{NOT UNIQUE}) e Secundária (\texttt{NOT UNIQUE}):} nós internos de 4\,KiB comportam \emph{fan-out} $p = 186$ filhos (mínimo $\lceil p/2 \rceil = 93$), com separadores embutidos até 13 bytes e ponteiro indireto para chaves longas. Folhas primárias armazenam tuplas completas com encadeamento duplo (\texttt{prev}/\texttt{next}) e suporte a \emph{bulk loading} \emph{bottom-up}. Folhas secundárias armazenam exatamente uma entrada por chave seguida de \emph{posting list} compacta de RIDs (6 bytes cada) e blocos de \emph{overflow} (681 RIDs/bloco). Divisões, redistribuições e fusões preservam ocupação mínima de 50\% e propagam movimentações de RIDs via coordenador \texttt{maintenance.update\_indexes}.
+    \item \textbf{Hash Externo Estático (\texttt{UNIQUE}/\texttt{NOT UNIQUE} e Secundário \texttt{UNIQUE}):} utiliza \texttt{MurmurHash3\_x86\_32} \cite{murmurhash3} sobre a chave codificada módulo $M$ baldes, dimensionado com fator de carga alvo $0{,}75$ e resolução de colisões por encadeamento de blocos de \emph{overflow} de 4\,KiB. O diretório estático multipágina reside na partição \texttt{INDEX} com prioridade 2.
+\end{itemize}
+
+\subsection{Base de Dados Universitária e Operadores Relacionais (Camadas 3 e 4)}
+
+A base sintética reproduz o domínio universitário (semente determinística 480) com seis relações e integridade referencial validada no SQLite \cite{sqlite}: \texttt{Curso} (15), \texttt{Disciplina} (75), \texttt{Turma} (300), \texttt{Aluno} (5.000 no perfil de referência; 223 blocos no Heap), \texttt{Inscricao\_Aluno\_Turma} (25.000; 1.289 blocos no Heap) e \texttt{Detalhes\_do\_Aluno} (5.000). Para junções de porte pequeno, utilizam-se 100 alunos (5 blocos) e 300 inscrições (16 blocos), ambos estritamente abaixo do limiar de $B = 20$ \emph{frames} \texttt{WORK}.
+
+Os operadores relacionais incluem seleções pontuais (\texttt{inscricao\_id = ?}) e por faixa (\texttt{nota} com $<, \le, >, \ge$ a seletividades exatas de 1\% e 50\%) e três algoritmos de junção natural PK--FK (\texttt{Aluno} $\bowtie_{\text{cpf}}$ \texttt{Inscricao\_Aluno\_Turma}):
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Block Nested-Loop Join (BNLJ):} seleciona a menor relação física como externa, carrega lotes de até $B - 2 = 18$ \emph{frames} \texttt{WORK} e varre a interna bloco a bloco (empacotando grupos secundários em 1 \emph{frame} \texttt{WORK}).
+    \item \textbf{Sort-Merge Join (SMJ):} aproveita ordenação anunciada por caminhos B+; quando não ordenados, gera \emph{runs} com \emph{heapsort} in-page sobre 19 \emph{frames} \texttt{WORK} e executa intercalação multi-vias via temporários (\texttt{FILE\_TYPE\_WORK}) gerenciados pelo \emph{buffer pool}.
+    \item \textbf{Partition-Hash Join (PHJ):} particiona ambas as entradas em $B - 1 = 19$ partições temporárias ($h_1$ via \texttt{blake2s}) e, na fase de sondagem, constrói tabela \emph{hash} ($h_2$) da menor partição \textbf{integralmente paginada dentro dos \emph{frames} \texttt{WORK}}, recaindo em múltiplos lotes de \emph{build} em caso de forte \emph{skew}.
+\end{enumerate}
+
+% =========================================================================
+% 3. METODOLOGIA EXPERIMENTAL E VALIDAÇÃO
+% =========================================================================
+\section{Metodologia Experimental e Protocolo de Validação}
+
+O protocolo experimental segue rigorosamente o controle de variáveis (um fator variado por vez em torno da configuração base: 100 \emph{frames}, \texttt{WORK}=20, semente 480, cache frio e manutenção prévia):
+\begin{itemize}[leftmargin=1.4em]
+    \item \textbf{Estabilidade estatística:} cada configuração executa no mínimo 3 repetições independentes com \emph{buffer pool} reconstruído. Todos os 194 grupos da matriz amostral e todos os 194 grupos da matriz de referência atingiram $\text{CV} = 0{,}00\%$ (muito abaixo do limite de 5\%).
+    \item \textbf{Oráculo de corretude:} 100\% das execuções tiveram suas colunas e multiplicidades confrontadas contra o SQLite sobre exatamente as mesmas tuplas geradas, com zero falhas.
+    \item \textbf{Suíte automatizada e testes de estresse:} 78 testes unitários, de integração, de estresse (600 operações em Heap, 500 em B+ primária+secundária, colisões profundas em Hash com semente 23 e junções com \emph{skew} sob as 4 políticas) e de auditoria AST comprovam ausência de \emph{bypass} do \emph{buffer pool}, zero vazamento de \emph{pins} e respeito estrito à cota \texttt{WORK}.
+\end{itemize}
+
+% =========================================================================
+% 4. RESULTADOS E CONFRONTO TEÓRICO VS. MEDIDO
+% =========================================================================
+\section{Resultados Experimentais e Análise Teórica vs.\ Medida}
+
+\subsection{Ocupação em Memória Secundária (Antes e Depois da Manutenção)}
+
+A Tabela~\ref{tab:ocupacao} consolida a ocupação física detalhada de \texttt{Inscricao\_Aluno\_Turma} (25.000 registros) discriminando blocos de dados/folhas, estruturas auxiliares (FSM do Heap, diretórios do Hash e nós internos da B+), blocos de \emph{overflow} e índices secundários. Observa-se que o Heap ocupa 1.291 blocos (1.289 dados + bloco 0 + 1 bloco FSM), a Árvore B+ primária ocupa 1.308--1.310 blocos (1.299 folhas + apenas 8 nós internos graças ao \emph{fan-out} de 186), enquanto o Hash estático ocupa 1.872 blocos para chave \texttt{UNIQUE} (1.691 baldes + 2 diretório + 178 \emph{overflow}) e 2.908 blocos para chave \texttt{NOT UNIQUE} (\texttt{nota}, onde apenas 100 valores distintos geram 1.214 blocos de \emph{overflow}). Índices secundários B+ ocupam apenas 52 blocos (50 folhas + 1 nó interno + bloco 0) devido às \emph{posting lists} sem repetição de chave. Na matriz principal, a rotina de manutenção remove e reinsere uma ocorrência (com compactação do Heap e ressincronização de índices), razão pela qual a ocupação varia apenas na B+ \texttt{NOT UNIQUE} ($1.308 \to 1.310$); cargas intensivas de manutenção em massa (400--600 inserções e deleções com \emph{splits}, \emph{merges} e compactações) são exercitadas e validadas em \texttt{tests/test\_stress.py}.
+
+\input{tabelas/tab_ocupacao.tex}
+
+\subsection{Operações de Seleção (Pontual e por Faixa)}
+
+A Tabela~\ref{tab:selecoes} e as Figuras~\ref{fig:sel_pontual} e \ref{fig:sel_faixa} confrontam os custos medidos com os modelos teóricos de \cite{silberschatz} e \cite{elmasri}: $b$ (varredura em Heap), $h$ (altura da B+), $1 + \overline{\text{overflow}}$ (Hash primário), $h + \lceil s \cdot b \rceil$ (faixa em B+ primária) e $h + \lceil s \cdot b_{\text{folhas}} \rceil + s \cdot N$ (faixa em B+ secundária).
+
+\input{tabelas/tab_selecoes.tex}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{figuras/fig1_selecao_pontual.png}
+\caption{Seleção pontual em campo \texttt{UNIQUE} (\texttt{inscricao\_id}): comparação entre transferências medidas e custo teórico no perfil de referência.}
+\label{fig:sel_pontual}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{figuras/fig2_selecao_faixa_1_50.png}
+\caption{Seleção por faixa em campo \texttt{NOT UNIQUE} (\texttt{nota}) a seletividades de 1\% e 50\% no perfil de referência.}
+\label{fig:sel_faixa}
+\end{figure}
+
+\textbf{Análise das divergências teórico vs.\ medido nas seleções:}
+\begin{itemize}[leftmargin=1.4em]
+    \item \textbf{Igualdade \texttt{UNIQUE}:} o Heap percorreu integralmente os $b = 1.289$ blocos (1 \emph{seek}, 0\% \emph{hit ratio}), pois a primitiva \texttt{selection.equal} consome o cursor completo de varredura sem parada antecipada (enquanto o modelo médio de \cite{silberschatz,elmasri} com parada imediata na primeira ocorrência estima $b/2 \approx 645$ blocos). A B+ primária coincidiu exatamente com $h = 3$ blocos; o Hash primário mediu 3 blocos contra estimativa de $1{,}11$ porque, em cache frio, o primeiro acesso carrega também a página do diretório estático + encadeamento específico do balde consultado.
+    \item \textbf{Faixa 50\% com B+ secundária (o fenômeno da explosão de E/S aleatória):} sobre Heap não ordenado, a B+ secundária realizou \textbf{12.446 transferências} (com 11.968 \emph{seeks}) — quase 10 vezes pior que a varredura sequencial do Heap (1.289 blocos) e muito próximo do modelo teórico ($12.527$), confirmando a literatura \cite{elmasri} de que índices secundários não clusterizados degradam severamente sob alta seletividade.
+    \item \textbf{Impacto decisivo do Clustering Físico:} quando a organização primária (B+ ou Hash) agrupa fisicamente os registros por \texttt{nota}, a mesma faixa de 50\% via B+ secundária cai de 12.446 para apenas \textbf{677 blocos} (B+ clustering) e \textbf{680 blocos} (Hash clustering) — uma redução de \textbf{18,4$\times$} em transferências e de mais de \textbf{98\% em \emph{seeks}}.
+\end{itemize}
+
+\subsection{Validação do Clustering Físico na Escala de Referência}
+
+Para isolar o efeito do agrupamento físico (Tabela~\ref{tab:clustering} e Figura~\ref{fig:clustering}), executaram-se 808 consultas validadas no SQLite sobre 25.000 inscrições comparando o arranjo \emph{controle} (organização primária por PK \texttt{inscricao\_id}) contra o arranjo \emph{clustering} (organização primária por \texttt{nota}), antes e depois da manutenção.
+
+\input{tabelas/tab_clustering.tex}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{figuras/fig3_clustering_fisico.png}
+\caption{Comparação de localidade física (blocos distintos e leituras de dados) entre arranjo controle (PK) e arranjo clustering (\texttt{nota}) na escala de referência.}
+\label{fig:clustering}
+\end{figure}
+
+\subsection{Operações de Junção (BNLJ, Sort-Merge e Partition-Hash)}
+
+As Figuras~\ref{fig:junc_tam} e \ref{fig:junc_acc} e a Tabela~\ref{tab:juncoes} apresentam o comportamento dos três algoritmos de junção natural (\texttt{Aluno} $\bowtie_{\text{cpf}}$ \texttt{Inscricao\_Aluno\_Turma}) nos três portes e cinco pares de acesso.
+
+\input{tabelas/tab_juncoes.tex}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{figuras/fig4_juncoes_por_tamanho.png}
+\caption{Custo medido dos três algoritmos de junção por porte das relações (sem índices à esquerda; com B+ primária em ambas à direita).}
+\label{fig:junc_tam}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\linewidth]{figuras/fig5_juncoes_por_acesso.png}
+\caption{Junção Grande $\times$ Grande nos cinco pares de acesso (perfil referência, LRU).}
+\label{fig:junc_acc}
+\end{figure}
+
+\textbf{Explicação das divergências entre modelo teórico e custo medido nas junções:}
+\begin{itemize}[leftmargin=1.4em]
+    \item \textbf{BNLJ \texttt{scan/scan} (Grande $\times$ Grande):} em LRU, o valor medido (\textbf{16.980 blocos}) coincidiu com precisão exata com a fórmula analítica $b_R + \lceil b_R / (B-2) \rceil \cdot b_S = 223 + \lceil 223/18 \rceil \times 1.289 = 16.980$.
+    \item \textbf{BNLJ com índices secundários:} saltou para \textbf{313.722} (\texttt{primary/secondary}) e \textbf{458.464} (\texttt{secondary/secondary}) blocos. Como o cursor secundário percorre os RIDs na ordem da chave \texttt{cpf} e o Heap não está ordenado por \texttt{cpf}, cada varredura interna revisita páginas aleatórias do Heap repetidas vezes.
+    \item \textbf{Sort-Merge \texttt{primary/primary} (Grande $\times$ Grande):} o modelo genérico de duas passadas estima $3(b_R + b_S) = 4.572$ blocos, mas o custo medido foi de apenas \textbf{1.526 blocos} (melhor desempenho absoluto da matriz!). Como ambas as entradas chegam ordenadas pela B+ primária, o operador dispensa a fase de ordenação externa, convergindo para o limite inferior teórico $b_R + b_S = 225 + 1.299 = 1.524$ (+2 blocos de navegação).
+    \item \textbf{Sort-Merge \texttt{scan/scan} (Grande $\times$ Grande):} mediu \textbf{23.784 blocos} frente à estimativa simplificada de 4.536. Duas causas explicam a diferença: (i) com $b_S = 1.289$ blocos e $M = 20$ \emph{frames}, o número real de \emph{runs} iniciais exige $\lceil \log_{19}(1.289 / 19) \rceil = 2$ níveis de intercalação (e não apenas 1 passada); e (ii) cada arquivo temporário contabiliza criação/atualização do Bloco 0 e gravações forçadas de materialização no \texttt{FileManager}.
+    \item \textbf{Partition-Hash \texttt{scan/scan} (Grande $\times$ Grande):} mediu \textbf{9.325 blocos} (superando tanto BNLJ quanto Sort-Merge sem índices!), contra a estimativa idealizada de $3(b_R+b_S) = 4.536$. A diferença advém dos descritores dos 38 arquivos temporários (19 pares), dos \emph{flushes} de fechamento de partição e de múltiplos lotes de \emph{build} quando uma partição e sua tabela \emph{hash} paginada excedem 18 \emph{frames} \texttt{WORK}.
+\end{itemize}
+
+\subsection{Comparação das Quatro Políticas de Buffer Pool (LRU, MRU, FIFO e Clock)}
+
+A Tabela~\ref{tab:politicas} e a Figura~\ref{fig:politicas} apresentam o experimento controlado variando exclusivamente a política de substituição entre \texttt{LRU}, \texttt{MRU}, \texttt{FIFO} e \texttt{Clock}.
+
+\input{tabelas/tab_politicas.tex}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{figuras/fig6_politicas_buffer.png}
+\caption{Comparação controlada de \texttt{LRU}, \texttt{MRU}, \texttt{FIFO} e \texttt{Clock} nos cenários sensíveis à substituição de páginas (perfil referência).}
+\label{fig:politicas}
+\end{figure}
+
+Os resultados confirmam diretamente a teoria de \cite{silberschatz}: em varreduras cíclicas maiores que o buffer (BNLJ \texttt{scan/scan} e \texttt{primary/scan} Grande $\times$ Grande), \texttt{LRU}, \texttt{FIFO} e \texttt{Clock} expulsam justamente as páginas iniciais do laço que serão reutilizadas na iteração seguinte (\emph{sequential flooding}), enquanto \textbf{\texttt{MRU} economiza até 600 transferências de blocos}. Na seleção por faixa 50\% via B+ secundária sobre Heap, \texttt{MRU} também reduz o custo em 456 blocos frente a \texttt{LRU}. Já nos acessos pontuais indexados ou com localidade temporal, \texttt{Clock} aproxima fielmente \texttt{LRU} com menor custo de manutenção de metadados.
+
+\subsection{Cache Frio vs.\ Cache Quente e Avaliação de Prefetching}
+
+As Tabelas~\ref{tab:cache} e \ref{tab:prefetch} e as Figuras~\ref{fig:cache} e \ref{fig:prefetch} isolam o impacto do aquecimento do \emph{buffer pool} e da leitura antecipada em lote.
+
+\input{tabelas/tab_cache.tex}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{figuras/fig7_cache_frio_quente.png}
+\caption{Redução de transferências físicas entre cache frio (\texttt{cold}) e cache quente (\texttt{warm}) sob política \texttt{LRU}.}
+\label{fig:cache}
+\end{figure}
+
+Em consultas cujo conjunto de trabalho cabe nas cotas \texttt{DATA}/\texttt{INDEX} (buscas pontuais, faixas de 1\% em B+ primária e junções Pequena $\times$ Pequena), o aquecimento do cache eleva o \emph{hit ratio} para próximo de 100\%, reduzindo as transferências físicas a zero.
+
+\input{tabelas/tab_prefetch.tex}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{figuras/fig8_prefetch_seeks.png}
+\caption{Efeito do \emph{prefetching} em lote (1, 4 e 8 blocos) na leitura intercalada de \texttt{Aluno} e \texttt{Inscricao\_Aluno\_Turma}: redução de até 87,4\% nos \emph{seeks} físicos.}
+\label{fig:prefetch}
+\end{figure}
+
+No experimento de \emph{prefetching}, a varredura simples de um único arquivo já é fisicamente contígua (1 \emph{seek} em todos os lotes). Contudo, na leitura intercalada entre duas relações (1.512 blocos totais), ativar \texttt{prefetch\_blocks} em lotes de 4 e 8 blocos mantém o total de transferências constante, mas converte acessos aleatórios no barramento em rajadas sequenciais, reduzindo os \emph{seeks} de \textbf{446 para 112 ($-74{,}9\%$)} com lote 4 e para \textbf{56 ($-87{,}4\%$)} com lote 8.
+
+% =========================================================================
+% 5. CONCLUSÃO E GUIA DE RECOMENDAÇÃO
+% =========================================================================
+\section{Conclusão e Guia de Recomendação de Configuração do SBD}
+
+Respondendo à pergunta central da pesquisa, não existe configuração física universalmente ótima: a eficiência depende diretamente da seletividade, da ordem exigida, do porte relativo ao \emph{buffer} e do padrão de acesso. A Tabela~\ref{tab:recomendacoes} sintetiza as recomendações fundamentadas empiricamente pela bancada.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Guia consolidado de recomendação de configuração física do SBD por perfil de carga de trabalho.}
+\label{tab:recomendacoes}
+\begin{tabularx}{\linewidth}{@{}L{3.1cm}L{2.7cm}L{2.5cm}L{1.7cm}Y@{}}
+\toprule
+\textbf{Perfil de Carga} & \textbf{Org.\ Primária} & \textbf{Índice / Algoritmo} & \textbf{Buffer} & \textbf{Justificativa Empírica} \\
+\midrule
+OLTP — igualdade pontual em chave \texttt{UNIQUE} & Hash Estático (ou B+ Primária) & Direto primário (ou Hash sec.\ s/ Heap) & \texttt{LRU} / \texttt{Clock} & Reduz I/O de 1.289 (Heap) para 3 blocos (1--2 com cache quente); menor latência e sem ordenação necessária. \\
+Consultas por faixa seletiva ($\approx 1\%$) & Árvore B+ Primária & Primário B+ (ou B+ sec.\ clustering) & \texttt{LRU} / \texttt{Clock} & Navegação $h$ + varredura sequencial das folhas (15--16 blocos vs.\ 249 em B+ sec.\ s/ Heap e 2.907 em Hash). \\
+Consultas por faixa ampla ($\approx 50\%$) & Árvore B+ Primária (ou Heap) & B+ Primária (evitar B+ sec.\ s/ Heap) & \texttt{LRU} & B+ primária lê ~651 blocos; Heap lê 1.289 (1 \emph{seek}); B+ sec.\ não clusterizada explode para 12.446 blocos. \\
+Junção PK--FK Grande $\times$ Grande (entradas ordenadas) & Árvore B+ na chave de junção & \emph{Sort-Merge Join} & \texttt{LRU} & Aproveita a ordenação física, dispensando temporários (1.526 blocos — 6$\times$ menor que PHJ e 11$\times$ menor que BNLJ). \\
+Junção PK--FK Grande $\times$ Grande (sem índices) & Heap & \emph{Partition-Hash Join} & \texttt{LRU} & Custo linear em blocos (9.325 blocos vs.\ 16.980 no BNLJ e 23.784 no SMJ com múltiplos passes). \\
+Junção Pequena $\times$ Grande (externa $\le B-2$) & Heap ou B+ & \emph{Block Nested-Loop} & \texttt{MRU} & Uma única varredura da interna ($b_R + b_S = 1.295$ blocos), sem custo de criação de temporários. \\
+Leituras concorrentes / intercaladas em disco & Heap / B+ & \emph{Prefetching} em lote (4--8 blocos) & Cotas fixas & Mantém o total de blocos lidos, mas reduz \emph{seeks} físicos em até 87,4\%. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =========================================================================
+% REFERÊNCIAS BIBLIOGRÁFICAS
+% =========================================================================
+\newpage
+\begingroup
+\footnotesize
+\addcontentsline{toc}{section}{Referências}
+\begin{thebibliography}{99}
+
+\bibitem{silberschatz}
+A.~Silberschatz, H.~F. Korth e S.~Sudarshan.
+\emph{Database System Concepts}, 7ª ed., capítulos 12 (Physical Storage Systems), 13 (Data Storage Structures), 14 (Indexing) e 15 (Query Processing).
+McGraw-Hill Education, 2019.
+
+\bibitem{elmasri}
+R.~Elmasri e S.~B. Navathe.
+\emph{Fundamentals of Database Systems}, 7ª ed., capítulos 16 (Disk Storage, Basic File Structures, Hashing, and Modern Storage Architectures), 17 (Indexing Structures for Files and Physical Database Design), 18 (Strategies for Query Processing) e 19 (Query Optimization).
+Pearson, 2016.
+
+\bibitem{ramakrishnan}
+R.~Ramakrishnan e J.~Gehrke.
+\emph{Database Management Systems}, 3ª ed., capítulos 8--14 (Storage, Indexing, External Sorting e Evaluation of Relational Operators).
+McGraw-Hill, 2003.
+
+\bibitem{garciamolina}
+H.~Garcia-Molina, J.~D. Ullman e J.~Widom.
+\emph{Database Systems: The Complete Book}, 2ª ed., capítulos 13--15 (Secondary Storage Management, Index Structures e Query Execution).
+Pearson, 2008.
+
+\bibitem{murmurhash3}
+A.~Appleby.
+\emph{MurmurHash3 (x86\_32) Non-Cryptographic Hash Function Specification}.
+SMHasher Project, 2011. Disponível em: \url{https://github.com/aappleby/smhasher}.
+
+\bibitem{sqlite}
+D.~R. Hipp e SQLite Development Team.
+\emph{SQLite Relational Database Engine Documentation (Foreign Key Support \& Query Execution)}.
+Disponível em: \url{https://www.sqlite.org/docs.html}.
+
+\end{thebibliography}
+\endgroup
+
+\end{document}
