@@ -126,7 +126,7 @@ A revisão acrescentou um teste com quatro frames de trabalho, dois atributos co
 | 18 | 21 | 1 | 39 | 18 |
 | 19 | 21 | 2 | 61 | 18 |
 
-Os testes usam heaps reais nos dois papéis e comparam a multiplicidade da saída com `NATURAL JOIN` no SQLite, incluindo FKs duplicadas, nulas e sem correspondência. A seleção verifica resultados e seletividade efetiva de 1% e 50% no heap, com os quatro operadores de faixa. Após o merge, a bancada validou seleções com hash real e três junções com B+ secundária nos dois lados. A matriz ampla e a avaliação específica de prefetch ainda precisam de execução final.
+Os testes usam heaps reais nos dois papéis e comparam a multiplicidade da saída com `NATURAL JOIN` no SQLite, incluindo FKs duplicadas, nulas e sem correspondência. A seleção verifica resultados e seletividade efetiva de 1% e 50% no heap, com os quatro operadores de faixa. Após o merge, a bancada validou seleções com hash real e três junções com B+ secundária nos dois lados. A matriz ampla e a avaliação de prefetch foram executadas depois (`resultados/amostra`, `resultados/referencia` e `resultados/prefetch`).
 
 ## Frente 5 — Sort-merge e partition-hash
 
@@ -177,11 +177,11 @@ python -B -m src.benchmark --suite join --profile sample --policy LRU --output r
 python -B -m unittest tests.test_benchmark -v
 ```
 
-Na revisão usada para fechar a validação, a suíte integrada passou com 68 testes. A bancada validou 369 medições no SQLite, incluindo os 45 cenários amostrais de junção e as 52 variantes amostrais de seleção. O [relatório técnico](relatorio_tecnico.md) resume os custos, incluindo a divergência entre a estimativa de BNLJ e a leitura secundária por RIDs. O pacote de evidências preserva as linhas de cada repetição, os contadores de carga e manutenção e as identidades dos módulos usados na integração.
+Na revisão usada para fechar a validação, a suíte integrada passou com 78 testes. A bancada validou 582 medições por perfil no SQLite (1.164 nos perfis amostral e de referência), incluindo os 45 cenários de junção e as 52 variantes de seleção de cada perfil. O [relatório técnico da Frente 6](relatorio_tecnico_frente_6.md) resume os custos, incluindo a divergência entre a estimativa de BNLJ e a leitura secundária por RIDs. O pacote de evidências preserva as linhas de cada repetição, os contadores de carga e manutenção e as identidades dos módulos usados na integração.
 
 ### Revisão durante a execução da matriz
 
-O teste MRU falhou intermitentemente. O trecho original `self._timestamps[frame_id] = time.monotonic()` podia atribuir o mesmo valor a duas desfixações consecutivas. A sequência inteira da versão revisada registra a ordem de cada desfixação. A suíte integrada passou com 69 testes depois da alteração.
+O teste MRU falhou intermitentemente. O trecho original `self._timestamps[frame_id] = time.monotonic()` podia atribuir o mesmo valor a duas desfixações consecutivas. A sequência inteira da versão revisada registra a ordem de cada desfixação. A suíte integrada, hoje com 78 testes, passou depois da alteração.
 
 O BNLJ comparava todos os campos comuns por meio de um gerador para cada par de tuplas. Agora ele compara primeiro o CPF e só verifica os demais campos quando há igualdade. O gerenciador de arquivos também reaproveita o caminho canônico dos arquivos já abertos. As duas mudanças visam reduzir o trabalho de CPU e do sistema de arquivos durante a execução. As leituras e gravações de blocos continuam contabilizadas pela bancada.
 

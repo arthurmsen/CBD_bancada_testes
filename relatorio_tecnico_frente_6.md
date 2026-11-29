@@ -14,11 +14,9 @@ Cada grupo teve três repetições. A carga e a manutenção têm contadores pr�
 
 | Bateria | Cenários e condições | Medições |
 | --- | --- | ---: |
-| Seleção amostral | 52 variantes, LRU e cache frio | 156 |
-| Junção amostral | 45 combinações, LRU e cache frio | 135 |
-| Smoke e índices | LRU/MRU, manutenção, cache frio ou quente conforme a bateria | 66 |
-| Carga de referência | Duas seleções e dois joins por caminhos primários B+ | 12 |
-| Total | 123 grupos de três repetições | 369 |
+| Matriz amostral | 52 seleções e 45 junções, LRU e MRU, cache frio e manutenção | 582 |
+| Matriz de referência | 52 seleções e 45 junções, LRU e MRU, cache frio e manutenção | 582 |
+| Total | 388 grupos de três repetições | 1.164 |
 
 ## Transferências observadas
 
@@ -43,4 +41,4 @@ Nas cinco comparações LRU/MRU da bateria smoke, o número de transferências f
 
 ## Evidências e escopo
 
-Os CSVs por repetição, os resumos e os gráficos de cada bateria estão no pacote resultados_frente_6.zip. Os casos e os perfis podem ser reproduzidos com os comandos em BANCADA_EXPERIMENTAL.md. Os 45 casos de junção foram exercitados no perfil amostral. A matriz integral no perfil de referência e os elementos institucionais da entrega coletiva permanecem para a consolidação do grupo.
+Os CSVs por repetição, os resumos e os gráficos de cada bateria estão no pacote resultados_frente_6.zip. Os casos e os perfis podem ser reproduzidos com os comandos em BANCADA_EXPERIMENTAL.md. Os 52 casos de seleção e os 45 de junção foram executados nos perfis amostral e de referência, com 582 medições validadas no SQLite em cada um e CV de 0%. O relatório final do grupo está em relatorio/relatorio_tecnico.pdf.

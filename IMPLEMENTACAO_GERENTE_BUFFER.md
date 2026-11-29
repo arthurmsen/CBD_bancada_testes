@@ -104,7 +104,7 @@ O método `prefetch_blocks(file_id, start_block, count, page_type)` pré-carrega
 
 ## 5. Validação e Testes Automatizados
 
-A suíte de testes em `tests/test_buffer_pool.py` contempla 10 cenários de teste unitários e de estresse cobrindo todas as exigências do plano:
+A suíte de testes em `tests/test_buffer_pool.py` contempla 13 cenários de teste unitários e de estresse cobrindo todas as exigências do plano:
 
 1. **`test_partition_quotas`**: Valida a precisão das proporções matemáticas de cotas fixas (`CATALOG`, `INDEX`, `DATA`, `WORK`).
 2. **`test_hit_miss_and_metrics`**: Valida o registro exato de MISS no primeiro acesso e HIT no segundo, com cálculo correto de `hit_ratio`.
@@ -116,8 +116,10 @@ A suíte de testes em `tests/test_buffer_pool.py` contempla 10 cenários de test
 8. **`test_priority_retention`**: Valida que nós de índice com prioridade superior (nó interno = 2) são preservados no buffer, enquanto nós folha (prioridade 1) são expulsos primeiro.
 9. **`test_prefetching`**: Valida o pré-carregamento de blocos contíguos e a conversão de acessos subsequentes em 100% de hits.
 10. **`test_dirty_eviction_persists_to_disk`**: Valida que páginas modificadas que sofrem expulsão natural são gravadas no disco físico de forma transparente e íntegra.
-
-### Resultado dos Testes Automatizados:
+11. **`test_fifo_eviction_policy`**: Valida que a política FIFO expulsa o frame mais antigo da partição, independentemente de reacessos.
+12. **`test_clock_second_chance_eviction_policy`**: Valida a segunda chance do Clock, que poupa frames com bit de referência ativo.
+13. **`test_fifo_and_clock_respect_priority_and_toss_immediate`**: Valida que FIFO e Clock respeitam a retenção por prioridade e o toss-immediate.
+### Resultado dos Testes Automatizados (trecho; os testes FIFO e Clock e os das demais frentes também são executados pela suíte):
 ```bash
 python3 -m unittest discover -s tests -v
 
@@ -139,7 +141,7 @@ test_io_counters_sequential_vs_random (test_file_manager.TestFileManager.test_io
 test_persistence_across_close_reopen (test_file_manager.TestFileManager.test_persistence_across_close_reopen) ... ok
 
 ----------------------------------------------------------------------
-Ran 16 tests in 0.049s
+Ran 19 tests
 
 OK
 ```

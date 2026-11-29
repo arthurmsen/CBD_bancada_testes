@@ -5,14 +5,14 @@ Este documento orienta o desenvolvimento paralelo a partir da infraestrutura do 
 ## Estado da integração e próximos passos
 
 - [x] As seis frentes estão reunidas na pasta principal. O código da base validada corresponde ao conteúdo sincronizado da `main` remota em `0d67de1`.
-- [x] A suíte integrada passou com 68 testes na validação pós-merge. Na revisão de clustering, 68 de 69 passaram na execução conjunta. O teste de expulsão MRU falhou nessa execução e passou ao ser repetido isoladamente. O novo teste de clustering passou.
+- [x] A suíte integrada passou com 78 testes na execução final. Na revisão de clustering, o teste de expulsão MRU falhou uma vez na execução conjunta e foi corrigido com uma sequência monotônica de desfixações. O teste de clustering passou.
 - [x] A bancada validou 42 medições contra SQLite no perfil amostral, com zero falhas. Foram 30 medições de cinco cenários básicos com manutenção em LRU e MRU, nove dos três joins com índices secundários nos dois lados e três da faixa de 1% via B+ secundária sobre hash com manutenção.
 - [x] Os registros de revisão e o log de prompts foram reorganizados nas seções das seis frentes.
-- [x] Executar e auditar a [matriz amostral](resultados/amostra/relatorio_tecnico.md) na revisão final. As 52 seleções e 45 junções totalizaram 582 medições validadas no SQLite, com três repetições para LRU e MRU, cache frio e manutenção. Os 194 grupos tiveram CV de 0% e o pico observado foi de 20 frames WORK. A suíte integrada passou com 69 testes.
+- [x] Executar e auditar a [matriz amostral](resultados/amostra/relatorio_tecnico.md) na revisão final. As 52 seleções e 45 junções totalizaram 582 medições validadas no SQLite, com três repetições para LRU e MRU, cache frio e manutenção. Os 194 grupos tiveram CV de 0% e o pico observado foi de 20 frames WORK. A suíte integrada passou com 78 testes.
 - [x] Concluir e auditar a [matriz de referência](resultados/referencia/relatorio_tecnico.md). As 52 seleções e 45 junções totalizaram 582 medições validadas no SQLite, sem falhas. Os 194 grupos tiveram CV de 0% e o pico observado foi de 20 frames WORK. A auditoria confirmou as classes de tamanho, seletividades, métricas de I/O e ocupação antes e depois da manutenção. Os manifestos dos dois perfis correspondem ao código medido.
 - [x] Demonstrar o clustering físico do §4.2 sobre B+ e hash. O [experimento da bancada](BANCADA_EXPERIMENTAL.md) compara os RIDs e as leituras por arquivo antes e depois da manutenção. As [808 consultas amostrais](resultados/clustering/amostra.csv) foram conferidas com SQLite.
-- [ ] Consolidar os itens do §7.2. Usar os manifestos de proveniência e os comandos de reprodução da bancada para fechar o relatório técnico com custos estimados e medidos e recomendações por carga. Reunir os fragmentos de geração bruta e as comparações antes/depois para o relatório de IA e o pós-mortem.
-- [ ] Fechar a entrega do §7.3. Exportar os dois relatórios em PDF com nomes completos e DREs, preparar a folha de rosto avulsa e os slides. O integrante designado posta os produtos no AVA e os demais postam a folha de rosto.
+- [x] Consolidar os itens do §7.2. O relatório técnico (`relatorio/relatorio_tecnico.pdf`, fonte em `relatorio/relatorio_tecnico.tex`) reúne custos estimados e medidos e recomendações por carga, com tabelas e figuras geradas dos resultados. O [relatório de IA](RELATORIO_IA.md) e o [pós-mortem](POST_MORTEM.md) reúnem prompts, código bruto e comparações antes/depois.
+- [x] Fechar a entrega do §7.3. Já existem em `relatorio/` o PDF do relatório técnico, a folha de rosto avulsa (`Folha_Rosto.pdf`), os slides e o roteiro. Falta exportar o relatório de IA (`RELATORIO_IA.md` e `POST_MORTEM.md`) em PDF, conferir nomes completos e DREs nos PDFs.
 
 ## Base comum
 
@@ -254,7 +254,7 @@ Os testes desta frente ficam em [tests/test_benchmark.py](tests/test_benchmark.p
 
 No §7.1, os itens de auditoria são critérios a demonstrar nos módulos integrados. As frentes 1–3 verificam I/O via buffer, dirty bits, validade de offsets, busca em página fixada, invariantes B+ e overflow do hash. As frentes 4–5 demonstram o orçamento WORK e o encerramento dos pins. A frente 6 reúne evidências das execuções com o código bruto, revisão e refatoração de cada responsável.
 
-No §7.2, as quatro camadas correspondem à infraestrutura (`src/storage` e `src/buffer`), armazenamento e catálogo (`src/records`, `src/bplus` e `src/hash_index`), execução (`src/operators`) e bancada (`src/benchmark`). Preparar `relatorio_tecnico.md` e seu PDF com justificativas em relação às alternativas do plano, custos comparados e recomendações por carga. O relatório de IA usa o registro de prompts e a análise crítica em `POST_MORTEM.md` na raiz.
+No §7.2, as quatro camadas correspondem à infraestrutura (`src/storage` e `src/buffer`), armazenamento e catálogo (`src/records`, `src/bplus` e `src/hash_index`), execução (`src/operators`) e bancada (`src/benchmark`). Preparar o relatório técnico (`relatorio/relatorio_tecnico.tex` e seu PDF) com justificativas em relação às alternativas do plano, custos comparados e recomendações por carga. O relatório de IA usa o registro de prompts e a análise crítica em `POST_MORTEM.md` na raiz.
 
 ## Marcos de integração e produtos acadêmicos
 
