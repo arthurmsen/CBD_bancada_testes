@@ -1,0 +1,77 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[a4paper,margin=2cm,headheight=14pt]{geometry}
+\usepackage{graphicx,booktabs,tabularx,array,ragged2e,tikz,enumitem,xcolor,microtype,fancyhdr,caption,float,hyperref}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\graphicspath{{./}{figuras/}{logo/}{imagens/}}
+\renewcommand{\contentsname}{Sumário}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabela}
+\renewcommand{\refname}{Referências}
+
+\definecolor{pescblue}{HTML}{252548}
+\definecolor{pescorange}{HTML}{F47A38}
+\definecolor{softblue}{HTML}{EAF1F8}
+\definecolor{softorange}{HTML}{FFF0E7}
+
+\hypersetup{colorlinks=true,linkcolor=pescblue,urlcolor=pescblue,citecolor=pescblue}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{2pt}
+\captionsetup{font=small,labelfont=bf}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{C}[1]{>{\Centering\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{COS480 -- Construção de Banco de Dados}
+\rhead{Avaliação 2 -- Bancada de Testes de SBD}
+\cfoot{\thepage}
+
+\begin{document}
+
+% =========================================================================
+% FOLHA DE ROSTO
+% =========================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+{\Large Universidade Federal do Rio de Janeiro}\par
+\vspace{0.35cm}
+\includegraphics[height=3.6cm,keepaspectratio]{figuras/pesc-logo.png}\par\vspace{0.35cm}
+\vspace{0.4cm}
+{\color{pescblue}\rule{0.82\textwidth}{1.2pt}}\par
+\vspace{0.35cm}
+{\Huge\bfseries Bancada de Testes de SBD}\par
+\vspace{0.2cm}
+{\Large Avaliação Comparativa de Organizações de Arquivos, Índices, Buffer Pool e Operadores Relacionais}\par
+\vspace{0.35cm}
+{\color{pescorange}\rule{0.82\textwidth}{1.2pt}}\par
+\vspace{0.65cm}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}ll@{}}
+\textbf{Disciplina:} & Construção de Banco de Dados -- COS480 \\
+\textbf{Professor:} & Milton Ramos Ramirez \\
+\textbf{Avaliação:} & Avaliação 2 -- Indexação e Processamento de Consultas \\
+\textbf{Repositório:} & \url{https://github.com/arthurmsen/CBD_bancada_testes} \\
+\end{tabular}
+\vspace{0.75cm}
+
+{\large\bfseries Integrantes}\par
+\vspace{0.2cm}
+\begin{tabular}{@{}ll@{}}
+Arthur Monteiro Senra & DRE: \textcolor{pescorange}{123064074} \\
+Carolina Falcão Fernandez dos Santos & DRE: \textcolor{pescorange}{123181672} \\
+Paulo César Vaz & DRE: \textcolor{pescorange}{123105464} \\
+Pedro Nunes de Oliveira Pessanha & DRE: \textcolor{pescorange}{123177330} \\
+Raphaela Barbosa & DRE: \textcolor{pescorange}{123258055} \\
+Ryan Domingos dos Santos Saraiva & DRE: \textcolor{pescorange}{123137429} \\
+\end{tabular}
+\vfill
+Rio de Janeiro, novembro de 2026
+\end{center}
+\end{titlepage}
+\end{document}

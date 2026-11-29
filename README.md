@@ -62,9 +62,9 @@ O sistema foi concebido em **quatro camadas estritamente desacopladas**, onde ca
 
 ---
 
-## 2. O Que Já Foi Implementado (Fase 1 Concluída)
+## 2. O Que Foi Implementado (Infraestrutura da Camada 4)
 
-Até o momento, a infraestrutura fundamental de **I/O físico e gerenciamento de memória volátil (Camada 4)** foi 100% implementada, documentada e auditada com 16 testes unitários e de estresse automatizados:
+A infraestrutura fundamental de **I/O físico e gerenciamento de memória volátil (Camada 4)** foi 100% implementada, documentada e auditada com 19 testes unitários e de estresse automatizados (6 do gerente de arquivos e 13 do buffer). As camadas superiores (registros, índices, operadores e bancada) também estão implementadas e descritas na seção 3. A suíte integrada tem 78 testes:
 
 ### 2.1 Gerente de Arquivos (`src/storage/`)
 * **Blocos de 4 KB (4096 bytes)**: Alinhamento nativo com setores físicos 4Kn e páginas de memória virtual do SO.
@@ -95,38 +95,38 @@ Até o momento, a infraestrutura fundamental de **I/O físico e gerenciamento de
 
 ---
 
-## 3. O Que Pretende Ser Implementado (Roadmap Completo)
+## 3. Roadmap (Todas as Camadas Implementadas)
 
-As próximas etapas cobrirão as Camadas 3, 2 e 1, além da orquestração dos benchmarks e entrega dos relatórios formais da disciplina:
+As camadas 3, 2 e 1, a orquestração dos benchmarks e os relatórios da disciplina estão concluídos. O estado da validação e da entrega consta no [AGENTS.MD](AGENTS.MD).
 
 ```
 [CONCLUÍDO] Camada 4: FileManager + BufferPoolManager (Testes 100% OK)
      │
      ▼
-[PRÓXIMO]   Camada 3A: Formato de Registros e Slotted Page
+[CONCLUÍDO] Camada 3A: Formato de Registros e Slotted Page
      │                 - Registro binário, campos fixos/variáveis, null bitmap, tombstone
      ▼
-            Camada 3B: Organizações Primárias & Métodos de Acesso (Matriz Seção 4.2)
+[CONCLUÍDO] Camada 3B: Organizações Primárias & Métodos de Acesso (Matriz Seção 4.2)
      │                 - Heap File (scan, diretório de espaço livre FSM)
      │                 - Árvore B+ Primária e Secundária (posting list de RIDs sem repetição)
      │                 - Hash Primário e Secundário (MurmurHash3, encadeamento de overflow)
      ▼
-            Camada 2:  Mini Monitor de Execução (Primitivas Relacionais)
+[CONCLUÍDO] Camada 2:  Mini Monitor de Execução (Primitivas Relacionais)
      │                 - Seleções (pontual UNIQUE e faixa NOT UNIQUE a 1% e 50% de seletividade)
      │                 - Junções: Block Nested-Loop, Sort-Merge Join e Partition-Hash Join
      ▼
-            Camada 1:  Bancada de Testes, Benchmark & Automação
+[CONCLUÍDO] Camada 1:  Bancada de Testes, Benchmark & Automação
      │                 - Gerador da base acadêmica UFRJ (Curso, Disciplina, Turma, Aluno, etc.)
      │                 - Espelho de validação cruzada em SQLite
      │                 - Automação de experimentos (3 repetições, variância < 5%)
      │                 - Fórmulas teóricas analíticas vs. Custos medidos reais
      ▼
-            Entregáveis Acadêmicos & Análise de IA
+[EM FECHAMENTO] Entregáveis Acadêmicos & Análise de IA
                        - Arquivo POST_MORTEM.md na raiz (Code Review de IA e refatorações)
                        - Relatório Técnico final em PDF/Markdown e slides de apresentação
 ```
 
-### Detalhamento das Próximas Entregas:
+### Detalhamento das Entregas:
 
 ### 3.1 Camada 3: Formato de Registros e Slotted Page
 - Estrutura de **Slotted Page** em blocos de 4 KB: cabeçalho de página, array de slots `(offset, length)` e corpo de tuplas crescendo do fim para o meio.
@@ -197,19 +197,32 @@ trabalho2_CBD/
 │   │   ├── __init__.py
 │   │   ├── constants.py                   # Enumerações de PageType, ReplacerType, Cotas
 │   │   ├── frame.py                       # Abstração de Frame em memória volátil
-│   │   ├── replacer.py                    # Políticas de substituição (LRU e MRU)
+│   │   ├── replacer.py                    # Políticas de substituição (LRU, MRU, FIFO e Clock)
 │   │   ├── buffer_metrics.py              # Coleta de métricas analíticas (Hits, Misses)
 │   │   └── buffer_pool_manager.py         # Gerente central do Buffer Pool e PinGuard
 │   │
-│   ├── record/                            # [A implementar] Slotted Page e Registros
-│   ├── catalog/                           # [A implementar] Mini Catálogo e Esquemas
-│   ├── execution/                         # [A implementar] Mini Monitor de Execução
-│   └── benchmark/                         # [A implementar] Gerador de Base e Orquestrador
+│   ├── records/                           # Camada 3A: codec, slotted page, catálogo, heap e manutenção
+│   │   ├── codec.py                       # Serialização de registros e bitmap de nulos
+│   │   ├── page.py                        # Slotted page, tombstone e compactação
+│   │   ├── free_space.py                  # Diretório de espaço livre
+│   │   ├── catalog.py                     # Catálogo de esquemas e índices
+│   │   ├── heap.py                        # Heap file e varredura reiniciável
+│   │   └── maintenance.py                 # Atualização dos índices secundários
+│   ├── bplus/                             # Camada 3B: B+ primária e secundária
+│   ├── hash_index/                        # Camada 3B: hash externo primário e secundário
+│   ├── operators/                         # Camada 2: seleções, BNLJ, sort-merge e partition-hash
+│   ├── benchmark/                         # Camada 1: base, SQLite, cenários, executor e relatórios
+│   └── contracts.py                       # Contrato compartilhado entre as frentes
 │
-└── tests/                                 # Baterias de testes automatizados
+├── scripts/                               # Análises e experimentos complementares
+├── resultados/                            # Medições, resumos e gráficos por bateria
+├── relatorio/                             # Relatório técnico, folha de rosto, slides e roteiro
+│
+└── tests/                                 # Baterias de testes automatizados (78 no total)
     ├── __init__.py
     ├── test_file_manager.py               # 6 testes unitários do Gerente de Arquivos
-    └── test_buffer_pool.py                # 10 testes unitários do Gerente de Buffer Pool
+    ├── test_buffer_pool.py                # 13 testes unitários do Gerente de Buffer Pool
+    └── test_*.py                          # Registros, B+, hash, operadores, bancada, clustering e estresse
 ```
 
 ---
@@ -224,7 +237,7 @@ Para rodar toda a suíte de testes automatizados:
 python3 -m unittest discover -s tests -v
 ```
 
-### Exemplo de Saída Esperada:
+### Exemplo de Saída Esperada (trecho; a suíte completa tem 78 testes):
 ```text
 test_dirty_eviction_persists_to_disk (test_buffer_pool.TestBufferPoolManager.test_dirty_eviction_persists_to_disk) ... ok
 test_hit_miss_and_metrics (test_buffer_pool.TestBufferPoolManager.test_hit_miss_and_metrics) ... ok
@@ -244,7 +257,7 @@ test_io_counters_sequential_vs_random (test_file_manager.TestFileManager.test_io
 test_persistence_across_close_reopen (test_file_manager.TestFileManager.test_persistence_across_close_reopen) ... ok
 
 ----------------------------------------------------------------------
-Ran 16 tests in 0.049s
+Ran 78 tests in 91.273s
 
 OK
 ```

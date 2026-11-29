@@ -366,6 +366,6 @@ Para cada operação relacional avaliada, a bancada calculará simultaneamente o
 ### 7.2 Arquivos de Entrega Exigidos
 1. **Código-fonte Completo da Bancada:** Organizado nas 4 camadas estritas (`storage`, `buffer`, `catalog`, `record`, `execution`, `benchmark`).
 2. **`POST_MORTEM.md` na Raiz:** Documento de Análise Crítica e Post-Mortem de IA contendo log dos prompts, code review do código ingênuo vs refatorado, justificativas de correção e testes de estresse.
-3. **`relatorio_tecnico.md` / PDF:** Relatório com todas as escolhas justificadas contra as opções preteridas, gráficos e tabelas com Custo Estimado $\times$ Custo Medido, e recomendações práticas de configuração de SBD conforme a carga de trabalho.
+3. **Relatório técnico (`relatorio/relatorio_tecnico.tex` / PDF):** Relatório com todas as escolhas justificadas contra as opções preteridas, gráficos e tabelas com Custo Estimado $\times$ Custo Medido, e recomendações práticas de configuração de SBD conforme a carga de trabalho.
 
 
