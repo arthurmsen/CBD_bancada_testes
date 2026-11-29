@@ -1,0 +1,18 @@
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Impacto do \emph{prefetching} em lote (1, 4 e 8 blocos) sobre leituras sequenciais, aleatórias e \emph{seeks} físicos (3 repetições, CV = 0\%).}
+\label{tab:prefetch}
+\begin{tabularx}{\linewidth}{@{}Yrrrrr@{}}
+\toprule
+\textbf{Carga / Lote} & \textbf{Blocos Totais} & \textbf{Leit. Seq.} & \textbf{Leit. Rand.} & \textbf{Seeks} & \textbf{Hit Ratio} \\
+\midrule
+Varredura simples (Inscrição) — Lote 1 & 1.289 & 1.288 & 1 & 1 & 0,0\% \\
+Varredura simples (Inscrição) — Lote 4 & 1.289 & 1.288 & 1 & 1 & 50,0\% \\
+Varredura simples (Inscrição) — Lote 8 & 1.289 & 1.288 & 1 & 1 & 50,0\% \\
+Leitura intercalada (Aluno + Inscrição) — Lote 1 & 1.512 & 1.066 & 446 & 446 & 0,0\% \\
+Leitura intercalada (Aluno + Inscrição) — Lote 4 & 1.512 & 1.400 & 112 & 112 & 50,0\% \\
+Leitura intercalada (Aluno + Inscrição) — Lote 8 & 1.512 & 1.456 & 56 & 56 & 50,0\% \\
+\bottomrule
+\end{tabularx}
+\end{table}

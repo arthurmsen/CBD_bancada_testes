@@ -267,6 +267,90 @@ class TestBufferPoolManager(unittest.TestCase):
         disk_bytes = self.fm.read_block(self.data_file, 1)
         self.assertEqual(disk_bytes[:8], b"DIRTY_01")
 
+    def test_fifo_eviction_policy(self):
+        """Testa política FIFO: expulsa o primeiro frame carregado mesmo após hits posteriores."""
+        bp_fifo = BufferPoolManager(self.fm, pool_size=10, replacer_type=ReplacerType.FIFO)
+        # WORK em pool_size=10 tem 2 frames
+        bp_fifo.pin_page(self.data_file, 1, PageType.WORK)
+        bp_fifo.unpin_page(self.data_file, 1)
+
+        bp_fifo.pin_page(self.data_file, 2, PageType.WORK)
+        bp_fifo.unpin_page(self.data_file, 2)
+
+        # Reacessa Bloco 1 (HIT). Em LRU isso protegeria Bloco 1; em FIFO a ordem de entrada permanece!
+        bp_fifo.pin_page(self.data_file, 1, PageType.WORK)
+        bp_fifo.unpin_page(self.data_file, 1)
+
+        # Carrega Bloco 3: FIFO deve expulsar Bloco 1 (primeiro a entrar)
+        bp_fifo.pin_page(self.data_file, 3, PageType.WORK)
+        bp_fifo.unpin_page(self.data_file, 3)
+
+        self.assertFalse(bp_fifo.is_page_resident(self.data_file, 1))
+        self.assertTrue(bp_fifo.is_page_resident(self.data_file, 2))
+        self.assertTrue(bp_fifo.is_page_resident(self.data_file, 3))
+
+    def test_clock_second_chance_eviction_policy(self):
+        """Testa política Clock (Segunda Chance): zera bit de referência na 1ª passada e expulsa na 2ª."""
+        bp_clock = BufferPoolManager(self.fm, pool_size=10, replacer_type=ReplacerType.CLOCK)
+        # WORK em pool_size=10 tem 2 frames (anéis [f1, f2])
+        bp_clock.pin_page(self.data_file, 1, PageType.WORK)
+        bp_clock.unpin_page(self.data_file, 1)  # ref_bit = 1
+
+        bp_clock.pin_page(self.data_file, 2, PageType.WORK)
+        bp_clock.unpin_page(self.data_file, 2)  # ref_bit = 1
+
+        # Carrega Bloco 3: mão varre Bloco 1 (1->0), Bloco 2 (1->0), volta ao Bloco 1 (0 -> expulsa!)
+        bp_clock.pin_page(self.data_file, 3, PageType.WORK)
+        bp_clock.unpin_page(self.data_file, 3)  # ref_bit = 1
+
+        self.assertFalse(bp_clock.is_page_resident(self.data_file, 1))
+        self.assertTrue(bp_clock.is_page_resident(self.data_file, 2))
+        self.assertTrue(bp_clock.is_page_resident(self.data_file, 3))
+
+        # Reacessa Bloco 2 (segunda chance restaurada: ref_bit volta para 1)
+        bp_clock.pin_page(self.data_file, 2, PageType.WORK)
+        bp_clock.unpin_page(self.data_file, 2)
+
+        # Agora Bloco 2 tem ref_bit=1 e Bloco 3 tem ref_bit=1; mão aponta para Bloco 2:
+        # zera Bloco 2, zera Bloco 3, volta e expulsa Bloco 2; mas se Bloco 2 for fixado, expulsa Bloco 3.
+        bp_clock.pin_page(self.data_file, 2, PageType.WORK)
+        bp_clock.pin_page(self.data_file, 4, PageType.WORK)
+        bp_clock.unpin_page(self.data_file, 4)
+        bp_clock.unpin_page(self.data_file, 2)
+
+        self.assertTrue(bp_clock.is_page_resident(self.data_file, 2))
+        self.assertFalse(bp_clock.is_page_resident(self.data_file, 3))
+        self.assertTrue(bp_clock.is_page_resident(self.data_file, 4))
+
+    def test_fifo_and_clock_respect_priority_and_toss_immediate(self):
+        """Valida retenção preferencial e toss_immediate nas políticas FIFO e Clock."""
+        for policy in (ReplacerType.FIFO, ReplacerType.CLOCK):
+            with self.subTest(policy=policy):
+                bp = BufferPoolManager(self.fm, pool_size=10, replacer_type=policy)
+                # INDEX tem 2 frames: Bloco 2 (interno, prio 2) deve ser protegido frente ao Bloco 1 (folha, prio 1)
+                bp.pin_page(self.index_file, 2, PageType.INDEX, priority=PRIORITY_INDEX_INTERNAL)
+                bp.unpin_page(self.index_file, 2)
+                bp.pin_page(self.index_file, 1, PageType.INDEX, priority=PRIORITY_INDEX_LEAF)
+                bp.unpin_page(self.index_file, 1)
+
+                bp.pin_page(self.index_file, 3, PageType.INDEX, priority=PRIORITY_INDEX_LEAF)
+                bp.unpin_page(self.index_file, 3)
+
+                self.assertTrue(bp.is_page_resident(self.index_file, 2))
+                self.assertFalse(bp.is_page_resident(self.index_file, 1))
+                self.assertTrue(bp.is_page_resident(self.index_file, 3))
+
+                # Toss-immediate sobrepõe a ordem normal
+                bp.pin_page(self.data_file, 1, PageType.WORK)
+                bp.unpin_page(self.data_file, 1)
+                bp.pin_page(self.data_file, 2, PageType.WORK)
+                bp.unpin_page(self.data_file, 2, toss_immediate=True)
+                bp.pin_page(self.data_file, 3, PageType.WORK)
+                bp.unpin_page(self.data_file, 3)
+                self.assertTrue(bp.is_page_resident(self.data_file, 1))
+                self.assertFalse(bp.is_page_resident(self.data_file, 2))
+                self.assertTrue(bp.is_page_resident(self.data_file, 3))
+
 
 if __name__ == "__main__":
     unittest.main()

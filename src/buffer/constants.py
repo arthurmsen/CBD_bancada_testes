@@ -15,8 +15,10 @@ class PageType(str, Enum):
 
 class ReplacerType(str, Enum):
     """Políticas de substituição homologadas para a bancada."""
-    LRU = "LRU"  # Least Recently Used
-    MRU = "MRU"  # Most Recently Used
+    LRU = "LRU"      # Least Recently Used
+    MRU = "MRU"      # Most Recently Used
+    FIFO = "FIFO"    # First-In, First-Out
+    CLOCK = "CLOCK"  # Clock (Segunda Chance)
 
 
 # Níveis de retenção preferencial hierárquica por tipo de página

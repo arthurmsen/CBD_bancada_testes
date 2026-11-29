@@ -11,7 +11,13 @@ from src.buffer.constants import (
     PRIORITY_CATALOG,
 )
 from src.buffer.frame import Frame
-from src.buffer.replacer import Replacer, LRUReplacer, MRUReplacer
+from src.buffer.replacer import (
+    Replacer,
+    LRUReplacer,
+    MRUReplacer,
+    FIFOReplacer,
+    ClockReplacer,
+)
 from src.buffer.buffer_metrics import BufferMetrics
 from src.buffer.buffer_pool_manager import (
     BufferPoolManager,
@@ -31,6 +37,8 @@ __all__ = [
     "Replacer",
     "LRUReplacer",
     "MRUReplacer",
+    "FIFOReplacer",
+    "ClockReplacer",
     "BufferMetrics",
     "BufferPoolManager",
     "BufferPoolFullError",

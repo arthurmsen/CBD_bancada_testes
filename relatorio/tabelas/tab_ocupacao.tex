@@ -1,0 +1,22 @@
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Ocupação física detalhada em blocos de 4 KiB (\texttt{Inscricao\_Aluno\_Turma}, 25.000 registros): dados/folhas, estruturas auxiliares (FSM/diretório/internos), \emph{overflow}, índice secundário e total antes $\to$ depois da manutenção.}
+\label{tab:ocupacao}
+\begin{tabularx}{\linewidth}{@{}Yrrrrrr@{}}
+\toprule
+\textbf{Configuração Física} & \textbf{Dados/Folhas} & \textbf{Dir./Int.} & \textbf{Overflow} & \textbf{Índ.\ Aux.} & \textbf{Antes $\to$ Depois} & \textbf{Total (KiB)} \\
+\midrule
+Heap (sem índice) & 1.289 & 1 & 0 & 0 & 1.291 $\to$ 1.291 & 5.164 \\
+B+ Primária (UNIQUE: inscricao\_id) & 1.299 & 8 & 0 & 0 & 1.308 $\to$ 1.308 & 5.232 \\
+B+ Primária (NOT UNIQUE: nota) & 1.300 & 9 & 0 & 0 & 1.308 $\to$ 1.310 & 5.240 \\
+Hash Primário (UNIQUE: inscricao\_id) & 1.691 & 2 & 178 & 0 & 1.872 $\to$ 1.872 & 7.488 \\
+Hash Primário (NOT UNIQUE: nota) & 1.691 & 2 & 1.214 & 0 & 2.908 $\to$ 2.908 & 11.632 \\
+Heap + Hash Secundário (UNIQUE) & 1.289 & 1 & 0 & 199 & 1.490 $\to$ 1.490 & 5.960 \\
+Heap + B+ Secundária (NOT UNIQUE) & 1.289 & 1 & 0 & 52 & 1.343 $\to$ 1.343 & 5.372 \\
+B+ Primária + B+ Sec. Clustering & 1.300 & 9 & 0 & 52 & 1.360 $\to$ 1.362 & 5.448 \\
+Hash Primário + B+ Sec. Clustering & 1.691 & 2 & 1.214 & 52 & 2.960 $\to$ 2.960 & 11.840 \\
+\bottomrule
+\end{tabularx}
+\end{table}

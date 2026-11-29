@@ -1,0 +1,20 @@
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Experimento de clustering físico da B+ secundária sobre B+ e Hash (25.000 inscrições, antes e depois da manutenção).}
+\label{tab:clustering}
+\begin{tabularx}{\linewidth}{@{}L{2.0cm}L{2.5cm}L{1.8cm}rrr@{}}
+\toprule
+\textbf{Org. Prim.} & \textbf{Arranjo (Campo)} & \textbf{Fase} & \textbf{Blocos/Eq. (méd.)} & \textbf{Blocos Faixa 50\%} & \textbf{Leit. Faixa 50\%} \\
+\midrule
+B+ Primária & Controle (PK) & Carga & 248,36 & 1.299 & 12.410 \\
+B+ Primária & Controle (PK) & Manutenção & 248,36 & 1.299 & 12.410 \\
+B+ Primária & Clustering (nota) & Carga & 13,90 & 649 & 649 \\
+B+ Primária & Clustering (nota) & Manutenção & 13,91 & 650 & 650 \\
+Hash Primário & Controle (PK) & Carga & 233,35 & 1.811 & 11.664 \\
+Hash Primário & Controle (PK) & Manutenção & 233,35 & 1.811 & 11.664 \\
+Hash Primário & Clustering (nota) & Carga & 13,14 & 654 & 654 \\
+Hash Primário & Clustering (nota) & Manutenção & 13,14 & 654 & 654 \\
+\bottomrule
+\end{tabularx}
+\end{table}

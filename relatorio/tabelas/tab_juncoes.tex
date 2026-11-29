@@ -1,0 +1,30 @@
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\caption{Junções \texttt{Aluno} $\bowtie$ \texttt{Inscricao\_Aluno\_Turma} no porte Grande $\times$ Grande (perfil referência, CV = 0\%): teórico vs.\ LRU e MRU, leituras/gravações físicas, taxa de acerto e \emph{seeks} (LRU).}
+\label{tab:juncoes}
+\begin{tabularx}{\linewidth}{@{}L{2.0cm}L{1.8cm}rrrrrrr@{}}
+\toprule
+\textbf{Algoritmo} & \textbf{Acesso} & \textbf{Teórico} & \textbf{LRU} & \textbf{MRU} & \textbf{Leit.} & \textbf{Grav.} & \textbf{Hit\%} & \textbf{Seeks} \\
+\midrule
+BNLJ & scan/scan & 16.980 & 16.980 & 16.596 & 16.980 & 0 & 0,0\% & 26 \\
+BNLJ & primary/scan & 16.982 & 16.983 & 16.383 & 16.983 & 0 & 0,0\% & 27 \\
+BNLJ & primary/primary & 17.112 & 17.114 & 17.104 & 17.114 & 0 & 0,0\% & 28 \\
+BNLJ & primary/secondary & 16.982 & 313.722 & 312.976 & 313.722 & 0 & 3,8\% & 312.353 \\
+BNLJ & secondary/secondary & 16.980 & 458.464 & 462.527 & 458.464 & 0 & 4,7\% & 456.582 \\
+\midrule
+Sort-Merge & scan/scan & 4.536 & 23.784 & 23.763 & 10.480 & 13.304 & 0,2\% & 15.973 \\
+Sort-Merge & primary/scan & 4.542 & 21.453 & 21.438 & 9.539 & 11.914 & 0,2\% & 14.363 \\
+Sort-Merge & primary/primary & 4.572 & 1.526 & 1.526 & 1.526 & 0 & 0,4\% & 452 \\
+Sort-Merge & primary/secondary & 4.542 & 24.342 & 24.316 & 24.342 & 0 & 3,8\% & 24.253 \\
+Sort-Merge & secondary/secondary & 4.536 & 24.657 & 24.715 & 24.657 & 0 & 18,1\% & 24.401 \\
+\midrule
+Part.-Hash & scan/scan & 4.536 & 9.325 & 9.326 & 4.664 & 4.661 & 0,1\% & 7.207 \\
+Part.-Hash & primary/scan & 4.542 & 9.328 & 9.329 & 4.667 & 4.661 & 0,2\% & 7.210 \\
+Part.-Hash & primary/primary & 4.572 & 9.339 & 9.340 & 4.678 & 4.661 & 0,3\% & 7.266 \\
+Part.-Hash & primary/secondary & 4.542 & 32.155 & 32.130 & 27.494 & 4.661 & 3,4\% & 30.383 \\
+Part.-Hash & secondary/secondary & 4.536 & 32.186 & 33.149 & 27.525 & 4.661 & 17,3\% & 30.415 \\
+\bottomrule
+\end{tabularx}
+\end{table}

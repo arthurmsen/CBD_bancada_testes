@@ -1,0 +1,24 @@
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Comparação controlada de Cache Frio (\texttt{cold}) vs. Cache Quente (\texttt{warm}) sob política LRU (perfil referência).}
+\label{tab:cache}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+\textbf{Operação / Caminho} & \textbf{Frio (blocos)} & \textbf{Quente (blocos)} & \textbf{Hit Ratio Quente} & \textbf{Redução I/O} \\
+\midrule
+Igualdade UNIQUE (scan/heap) & 1.289 & 1.289 & 0,0\% & 0,0\% \\
+Igualdade UNIQUE (primary/hash) & 3 & 0 & 100,0\% & 100,0\% \\
+Igualdade UNIQUE (primary/bplus) & 3 & 0 & 100,0\% & 100,0\% \\
+Igualdade UNIQUE (secondary/heap) & 3 & 0 & 100,0\% & 100,0\% \\
+Faixa 1\% (primary/bplus) & 15 & 1 & 93,3\% & 93,3\% \\
+Faixa 1\% (secondary/heap) & 249 & 248 & 1,2\% & 0,4\% \\
+Faixa 50\% (primary/bplus) & 651 & 651 & 0,0\% & 0,0\% \\
+Faixa 50\% (secondary/heap) & 12.446 & 12.446 & 0,6\% & 0,0\% \\
+block\_nested\_loop (scan/scan, small/small) & 21 & 0 & 100,0\% & 100,0\% \\
+block\_nested\_loop (primary/primary, small/large) & 1.308 & 1.306 & 0,3\% & 0,2\% \\
+sort\_merge (primary/primary, small/small) & 23 & 0 & 100,0\% & 100,0\% \\
+partition\_hash (scan/scan, small/small) & 332 & 311 & 36,4\% & 6,3\% \\
+\bottomrule
+\end{tabularx}
+\end{table}

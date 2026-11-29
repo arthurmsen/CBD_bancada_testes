@@ -1,0 +1,29 @@
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Seleções no perfil de referência (25.000 inscrições, LRU, cache frio, comparador $\le$ nas faixas): blocos medidos vs.\ teóricos, métricas do Buffer Pool e \emph{seeks} (0 gravações físicas em todas as seleções; CV = 0\%).}
+\label{tab:selecoes}
+\begin{tabularx}{\linewidth}{@{}Yrrrrrr@{}}
+\toprule
+\textbf{Cenário de Seleção} & \textbf{Medido} & \textbf{Teórico} & \textbf{Req.} & \textbf{Hits} & \textbf{Hit\%} & \textbf{Seeks} \\
+\midrule
+Igualdade UNIQUE · Heap (Scan) & 1.289 & 1.289 & 1.289 & 0 & 0,0\% & 1 \\
+Igualdade UNIQUE · B+ Primária & 3 & 3,00 & 5 & 2 & 40,0\% & 3 \\
+Igualdade UNIQUE · Hash Primário & 3 & 1,11 & 3 & 0 & 0,0\% & 2 \\
+Igualdade UNIQUE · Hash Sec. (Heap) & 3 & 2,00 & 4 & 1 & 25,0\% & 3 \\
+Faixa 1\% · Heap (Scan) & 1.289 & 1.289 & 1.289 & 0 & 0,0\% & 1 \\
+Faixa 1\% · B+ Primária & 15 & 16 & 15 & 0 & 0,0\% & 3 \\
+Faixa 1\% · Hash Primário (Varredura) & 2.907 & 2.905 & 2.908 & 1 & 0,0\% & 1.317 \\
+Faixa 1\% · B+ Sec. s/ Heap & 249 & 253 & 251 & 2 & 0,8\% & 240 \\
+Faixa 1\% · B+ Sec. Clustering (B+) & 16 & 253 & 252 & 236 & 93,7\% & 4 \\
+Faixa 1\% · B+ Sec. Clustering (Hash) & 14 & 253 & 251 & 237 & 94,4\% & 3 \\
+Faixa 50\% · Heap (Scan) & 1.289 & 1.289 & 1.289 & 0 & 0,0\% & 1 \\
+Faixa 50\% · B+ Primária & 651 & 653 & 651 & 0 & 0,0\% & 4 \\
+Faixa 50\% · Hash Primário (Varredura) & 2.907 & 2.905 & 2.908 & 1 & 0,0\% & 1.317 \\
+Faixa 50\% · B+ Sec. s/ Heap & 12.446 & 12.527 & 12.526 & 80 & 0,6\% & 11.968 \\
+Faixa 50\% · B+ Sec. Clustering (B+) & 677 & 12.527 & 12.527 & 11.850 & 94,6\% & 54 \\
+Faixa 50\% · B+ Sec. Clustering (Hash) & 680 & 12.527 & 12.526 & 11.846 & 94,6\% & 126 \\
+\bottomrule
+\end{tabularx}
+\end{table}
