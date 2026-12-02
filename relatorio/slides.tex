@@ -119,7 +119,7 @@
         \footnotesize
         \begin{itemize}
           \item \textbf{100 frames (1:1) em 4 cotas rígidas:}
-            \texttt{CATALOG} (5), \texttt{INDEX} (25), \texttt{DATA} (50), \texttt{WORK} (20) — evita \emph{buffer pollution} e garante determinismo de $B=20$.
+            \texttt{CATALOG} (5), \texttt{INDEX} (25), \texttt{DATA} (50), \texttt{WORK} (20) — evita \emph{buffer pollution}.
           \item \textbf{4 políticas suportadas:} \texttt{LRU}, \texttt{MRU}, \texttt{FIFO} e \texttt{Clock} (Segunda Chance).
           \item \textbf{Proteção contra bugs:} \texttt{pin\_guard} (\emph{context manager}) elimina vazamento de \emph{pins} e perda de \emph{dirty bit}.
           \item \textbf{Recursos avançados:} \texttt{toss\_immediate}, retenção preferencial (níveis 0--3), \texttt{force\_page}/\texttt{flush\_all} e \texttt{prefetch\_blocks}.
