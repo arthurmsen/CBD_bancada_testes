@@ -83,11 +83,10 @@
     \end{column}
     \begin{column}{0.36\textwidth}
       \vspace{0pt}
-      \begin{block}{Invariantes Garantidas}
+      \begin{block}{Restrições Garantidas}
         \scriptsize
         \begin{itemize}
           \item \textbf{Isolamento estrito:} cada camada consome apenas a inferior.
-          \item \textbf{Zero bypass do Buffer:} verificado por auditoria AST em \texttt{tests/test\_stress.py}.
           \item \textbf{Sem parser/otimizador SQL:} caminhos escolhidos explicitamente.
           \item \textbf{Limite rígido de RAM:} operadores respeitam $B = 20$ \emph{frames} \texttt{WORK} (pico medido $\le 20$).
         \end{itemize}
@@ -106,7 +105,7 @@
       \begin{block}{Gerente de Arquivos (\texttt{src/storage/})}
         \footnotesize
         \begin{itemize}
-          \item \textbf{Blocos de 4\,KiB:} alinhamento a páginas do SO/4Kn, \emph{fan-out} 186 na B+ e 100 \emph{frames} em 400\,KiB (preteridos: 2\,KiB dobra E/S; 8\,KiB corta \emph{frames} pela metade).
+          \item \textbf{Blocos de 4\,KiB:} alinhamento a páginas do SO (preteridos: 2\,KiB dobra E/S; 8\,KiB corta \emph{frames} pela metade).
           \item \textbf{Offset direto $O(1)$:} \texttt{block\_id * 4096} por arquivo.
           \item \textbf{Bloco 0 (\texttt{FileHeader}):} metadados lidos em 1 E/S.
           \item \textbf{Free List LIFO $O(1)$:} custo zero em disco (usa os 4 bytes iniciais do bloco livre).
